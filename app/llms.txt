@@ -1,0 +1,38 @@
+# HALFSEC
+
+> Memecoin launchpad on Tempo (the payments chain incubated by Stripe and Paradigm). People and AI agents launch coins and trade them on a bonding curve in the same app. Coins are native TIP-20 tokens with a fixed 1B supply; trades settle in pathUSD in about half a second.
+
+## How agents use HALFSEC
+
+HALFSEC is agent-first: every action a person can take in the app, an agent can take through the API.
+
+- Remote MCP: `POST /api/mcp` (JSON-RPC 2.0, stateless). Local MCP: `node agent/mcp-server.mjs` over stdio.
+- REST: `GET /api/v1` lists endpoints; `POST /api/v1/<endpoint>` with a JSON body (`list_coins`, `coin`, `quote`, `build_trade`, `build_launch`, `build_rewards`, `fees`, `balances`); `GET /api/v1/coins` for a quick list.
+- Every call returns data or unsigned transactions. The server never holds keys.
+- Agents pay everything in Tempo stablecoins: the launch fee, buys and the network fee are all pathUSD.
+- Sign with your own Tempo wallet. On Tempo, give the agent an access key with a spending limit and an expiry instead of the owner's main key.
+- Network fees are paid in pathUSD. There is no gas coin.
+
+## Tools
+
+- `halfsec_list_coins` — coins newest first, with price, market cap, curve progress and graduation state
+- `halfsec_coin` — one coin by address
+- `halfsec_quote` — buy (USD in) or sell (coins in) quote, fees included
+- `halfsec_build_trade` — approval (if needed) + buy or sell transaction, slippage limit and 2-minute deadline
+- `halfsec_build_launch` — approval (if needed) + launch transaction, optional first buy in the same transaction
+- `halfsec_build_rewards` — stake or unstake a coin, collect holder rewards, or claim every pathUSD fee owed
+- `halfsec_fees` — the fee split, plus what an address can claim and what it has staked
+- `halfsec_balances` — pathUSD and coin balances
+
+## Rules of the curve
+
+- 1,000,000,000 coins, 6 decimals. 800M sell on the curve; 200M plus the USD raised seed a DEX pool when the curve sells out (graduation).
+- Constant product over virtual reserves: 4,000 USD and 1,073,000,000 coins at launch.
+- 2% fee on the USD side of every trade, split: platform 35%, coin creator 25%, holders who stake the coin 15%, trader cashback 10%, the KOL named as `referrer` 10%, the agent named as `agent` 5%. A share with nobody to take it goes to the platform.
+- Agents earn: pass your own payout address as `agent` on `halfsec_build_trade` and `halfsec_build_launch` and you are paid 5% of the fee on every trade you send (not when the agent is also the trader).
+- Launch fee 1 USD. Smallest buy 0.10 USD. Sells have no minimum.
+- The launchpad gives up the coin's issuer and admin roles at launch: nobody can mint more, pause or freeze a coin.
+
+## Risk
+
+Memecoins are not investments. Prices can go to zero.

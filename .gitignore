@@ -1,0 +1,12 @@
+contracts/out/
+contracts/cache/
+contracts/broadcast/
+node_modules/
+.vercel/
+.env
+.env.*
+*.log
+
+# Smart contracts stay out of GitHub until Army says they are final (Dec 14).
+contracts/
+app/js/launchpad-artifact.json
