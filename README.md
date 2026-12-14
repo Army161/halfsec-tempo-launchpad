@@ -52,7 +52,9 @@ HALFSEC_RPC=http://127.0.0.1:8545 HALFSEC_LAUNCHPAD=<PAD> HALFSEC_PATH_USD=<USD>
 3. First live launch confirms three Tempo details the stand-ins can't: a non-USD `currency` tag ("MEME") is accepted,
    the default admin role id is `bytes32(0)`, and `renounceRole` works on precompile tokens. If any fails, the launch
    reverts with nothing lost but gas.
-4. Graduation: write a Uniswap V3/V4 migrator for Tempo, then `proposeMigrator` it. Anyone can `activateMigrator`
+4. Graduation: the Uniswap V2 migrator is written and tested (pool against pathUSD, pool tokens burned, a pool
+   someone set up early at a wrong price is traded back to the curve's price first). Set `UNISWAP_V2_FACTORY` at
+   deploy, after checking Uniswap's V2 factory address on Tempo, and the script proposes it. Anyone can `activateMigrator`
    after a public 48-hour wait, and it is fixed for good after that. Until then a sold-out coin stays sellable on
    its curve, so nobody is stuck holding a frozen coin. Set `OWNER_MULTISIG` at deploy to hand ownership to a multisig.
 5. Mainnet only after a security review and the founder's yes.

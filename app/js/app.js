@@ -2,6 +2,8 @@ import { store } from './store.js';
 import { ACTIVE, QUICK_BUYS, FEE_SHARES, TRADE_FEE_BPS } from './config.js';
 import { createPreviewSource } from './sim.js';
 import { CURVE_SUPPLY } from './curve.js';
+import { AI_MODELS, squareImage, uploadLogo, generateLogo, sampleArt } from './logo.js';
+import { prefs, save, CATEGORIES, SORTS, RANGE_FILTERS, TOGGLE_FILTERS, metrics, passes, sorter, isWatched, toggleWatch, activeFilterCount, savePreset, applyPreset, deletePreset, resetFilters } from './board.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -24,7 +26,7 @@ const progress = (c) => Math.min(100, (Number(c.curve.tokensSold) / Number(CURVE
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function avatar(c, cls = '') {
-  if (c.logoURI && /^https:\/\//i.test(c.logoURI)) return `<img class="avatar ${cls}" src="${esc(c.logoURI)}" alt="" width="52" height="52" loading="lazy">`;
+  if (c.logoURI && (/^https:\/\//i.test(c.logoURI) || /^data:image\/(png|jpeg|webp|gif);base64,[a-z0-9+/=]+$/i.test(c.logoURI))) return `<img class="avatar ${cls}" src="${esc(c.logoURI)}" alt="" width="52" height="52" loading="lazy">`;
   const h = c.hue ?? 72;
   return `<span class="avatar ${cls}" aria-hidden="true" style="background:linear-gradient(135deg,hsl(${h} 95% 62%),hsl(${(h + 50) % 360} 90% 45%))">${esc(c.symbol.slice(0, 2))}</span>`;
 }
@@ -112,8 +114,7 @@ function pushTape(t) {
 let tapeTimer = null;
 
 // ── Home ──
-let homeFilter = 'all';
-let quickBuy = 20;
+const VIEWS = { all: 'All coins', hot: 'Moving now', watch: 'Watchlist', mine: 'My coins' };
 let homeTimer = null;
 function scheduleHome() { if (!homeTimer) homeTimer = setTimeout(() => { homeTimer = null; if (view.name === 'home') renderBoard(); }, 700); }
 
@@ -136,46 +137,113 @@ function renderHome() {
       </div>
       <div id="koth"></div>
     </section>
-    <div class="filters" role="toolbar" aria-label="Board filters">
-      ${['all', 'hot', 'mine'].map((f) => `<button class="chip" data-filter="${f}" aria-pressed="${homeFilter === f}">${{ all: 'All coins', hot: 'Moving now', mine: 'My coins' }[f]}</button>`).join('')}
-      <span class="spacer"></span>
-      <span class="qb-label" id="qb-label">Quick buy</span>
-      <div role="group" aria-labelledby="qb-label" style="display:flex;gap:6px">
-        ${QUICK_BUYS.map((v) => `<button class="chip num" data-qb="${v}" aria-pressed="${quickBuy === v}">$${v}</button>`).join('')}
-      </div>
+    <div class="cats" role="toolbar" aria-label="Categories">
+      ${CATEGORIES.map((k) => `<button class="chip" data-cat="${k.id}" aria-pressed="${prefs.category === k.id}">${k.label}</button>`).join('')}
     </div>
-    <section class="board" id="board" aria-label="Coin board"></section>`;
-  $('#main').querySelectorAll('[data-filter]').forEach((b) => b.addEventListener('click', () => { homeFilter = b.dataset.filter; renderHome(); }));
-  $('#main').querySelectorAll('[data-qb]').forEach((b) => b.addEventListener('click', () => { quickBuy = Number(b.dataset.qb); renderHome(); }));
+    <div class="filters" role="toolbar" aria-label="Board filters">
+      ${Object.entries(VIEWS).map(([id, label]) => `<button class="chip" data-view="${id}" aria-pressed="${prefs.view === id}">${label}${id === 'watch' && prefs.watch.length ? ` <span class="num muted">${prefs.watch.length}</span>` : ''}</button>`).join('')}
+      <span class="spacer"></span>
+      <label class="visually-hidden" for="sort">Sort coins</label>
+      <select class="input sort-select" id="sort">${SORTS.map((s) => `<option value="${s.id}" ${prefs.sort === s.id ? 'selected' : ''}>Sort: ${s.label}</option>`).join('')}</select>
+      <button class="chip" id="adv-btn" aria-expanded="${prefs.advanced}" aria-controls="adv">Filters${activeFilterCount() ? ` <span class="pill num">${activeFilterCount()}</span>` : ''}</button>
+      <button class="chip" id="disp-btn" aria-expanded="false" aria-controls="disp">Display</button>
+    </div>
+    <section class="adv panel" id="adv" ${prefs.advanced ? '' : 'hidden'} aria-label="Advanced filters">
+      <div class="adv-grid">
+        ${RANGE_FILTERS.map(([k, label, unit]) => `<div class="field"><label for="r-${k}">${label}${unit ? ` (${unit})` : ''}</label><input class="input num" id="r-${k}" data-range="${k}" inputmode="decimal" autocomplete="off" placeholder="Any" value="${esc(prefs.ranges[k] ?? '')}"></div>`).join('')}
+      </div>
+      <div class="adv-toggles">
+        ${TOGGLE_FILTERS.map(([k, label]) => `<label class="check"><input type="checkbox" data-toggle="${k}" ${prefs.toggles[k] ? 'checked' : ''}> ${label}</label>`).join('')}
+      </div>
+      <div class="adv-foot">
+        <div class="presets-row" id="presets">${presetChips()}</div>
+        <span class="spacer"></span>
+        <label class="visually-hidden" for="preset-name">Preset name</label>
+        <input class="input preset-name" id="preset-name" maxlength="24" placeholder="Name this filter set…" autocomplete="off">
+        <button class="btn btn-sm" id="preset-save">Save Preset</button>
+        <button class="btn btn-sm" id="adv-reset">Reset All</button>
+      </div>
+    </section>
+    <section class="adv panel" id="disp" hidden aria-label="Display options">
+      <div class="disp-grid">
+        <div class="field"><span class="field-label">Card size</span>
+          <div class="seg seg-2" role="group" aria-label="Card size">${[['comfy', 'Comfortable'], ['compact', 'Compact']].map(([v, l]) => `<button type="button" data-density="${v}" aria-pressed="${prefs.density === v}">${l}</button>`).join('')}</div></div>
+        <div class="field"><span class="field-label" id="qb-label">Quick buy amount</span>
+          <div class="qb-row" role="group" aria-labelledby="qb-label">${QUICK_BUYS.map((v) => `<button class="chip num" data-qb="${v}" aria-pressed="${prefs.quickBuy === v}">$${v}</button>`).join('')}
+          <label class="visually-hidden" for="qb-custom">Custom quick buy in USD</label><input class="input num qb-custom" id="qb-custom" inputmode="decimal" placeholder="Custom $" value="${QUICK_BUYS.includes(prefs.quickBuy) ? '' : prefs.quickBuy}"></div></div>
+        <label class="check"><input type="checkbox" id="motion" ${prefs.motion ? 'checked' : ''}> Flash cards on new trades</label>
+      </div>
+    </section>
+    <section class="board ${prefs.density === 'compact' ? 'compact' : ''}" id="board" aria-label="Coin board"></section>`;
+  bindHomeControls();
   renderBoard();
 }
 
-function renderBoard() {
-  let all = store.tokens();
-  const me = store.wallet?.address?.toLowerCase();
-  if (homeFilter === 'hot') all = all.filter((c) => Date.now() / 1000 - c.lastTradeAt < 30);
-  if (homeFilter === 'mine') all = all.filter((c) => me && (c.creator.toLowerCase() === me || store.holdersOf(c.address).has(me)));
-  const q = $('#search').value.trim().toLowerCase();
-  if (q) all = all.filter((c) => c.name.toLowerCase().includes(q) || c.symbol.toLowerCase().includes(q) || c.address.toLowerCase() === q);
+function presetChips() {
+  return prefs.presets.length
+    ? prefs.presets.map((p) => `<span class="preset"><button class="chip" data-preset="${esc(p.name)}">${esc(p.name)}</button><button class="copy" data-del-preset="${esc(p.name)}" aria-label="Delete preset ${esc(p.name)}">×</button></span>`).join('')
+    : '<span class="hint">Saved filter sets show here.</span>';
+}
 
-  const live = all.filter((c) => !c.curve.graduated);
-  const fresh = [...live].filter((c) => progress(c) < 50).sort((a, b) => b.createdAt - a.createdAt);
-  const near = [...live].filter((c) => progress(c) >= 50).sort((a, b) => progress(b) - progress(a));
-  const grad = all.filter((c) => c.curve.graduated).sort((a, b) => b.lastTradeAt - a.lastTradeAt);
+function bindHomeControls() {
+  const main = $('#main');
+  const rerender = () => { save(); renderHome(); };
+  main.querySelectorAll('[data-cat]').forEach((b) => b.addEventListener('click', () => { prefs.category = b.dataset.cat; rerender(); }));
+  main.querySelectorAll('[data-view]').forEach((b) => b.addEventListener('click', () => { prefs.view = b.dataset.view; rerender(); }));
+  $('#sort').addEventListener('change', (e) => { prefs.sort = e.target.value; save(); renderBoard(); });
+  $('#adv-btn').addEventListener('click', () => { prefs.advanced = !prefs.advanced; save(); $('#adv').hidden = !prefs.advanced; $('#adv-btn').setAttribute('aria-expanded', String(prefs.advanced)); });
+  $('#disp-btn').addEventListener('click', () => { const open = $('#disp').hidden; $('#disp').hidden = !open; $('#disp-btn').setAttribute('aria-expanded', String(open)); });
+  const filterBadge = () => { const n = activeFilterCount(); $('#adv-btn').innerHTML = `Filters${n ? ` <span class="pill num">${n}</span>` : ''}`; };
+  main.querySelectorAll('[data-range]').forEach((i) => i.addEventListener('input', () => { prefs.ranges[i.dataset.range] = i.value.replace(/[^0-9.]/g, ''); save(); filterBadge(); renderBoard(); }));
+  main.querySelectorAll('[data-toggle]').forEach((i) => i.addEventListener('change', () => { prefs.toggles[i.dataset.toggle] = i.checked; save(); filterBadge(); renderBoard(); }));
+  $('#adv-reset').addEventListener('click', () => { resetFilters(); renderHome(); toast('Filters reset'); });
+  $('#preset-save').addEventListener('click', () => { if (savePreset($('#preset-name').value)) { toast('Preset saved'); renderHome(); } else { toast('Name the preset first', true); $('#preset-name').focus(); } });
+  $('#presets').addEventListener('click', (e) => {
+    const use = e.target.closest('[data-preset]');
+    const del = e.target.closest('[data-del-preset]');
+    if (use && applyPreset(use.dataset.preset)) { toast(`Preset "${use.dataset.preset}" applied`); renderHome(); }
+    if (del) { deletePreset(del.dataset.delPreset); renderHome(); }
+  });
+  main.querySelectorAll('[data-density]').forEach((b) => b.addEventListener('click', () => { prefs.density = b.dataset.density; save(); renderHome(); $('#disp').hidden = false; }));
+  main.querySelectorAll('[data-qb]').forEach((b) => b.addEventListener('click', () => { prefs.quickBuy = Number(b.dataset.qb); save(); renderHome(); $('#disp').hidden = false; }));
+  $('#qb-custom').addEventListener('change', (e) => { const v = Number(e.target.value); if (v >= 0.1 && v <= 10000) { prefs.quickBuy = Math.round(v * 100) / 100; save(); renderBoard(); } else if (e.target.value) toast('Quick buy must be between $0.10 and $10,000', true); });
+  $('#motion').addEventListener('change', (e) => { prefs.motion = e.target.checked; save(); });
+}
+
+function renderBoard() {
+  const now = Date.now() / 1000;
+  const me = store.wallet?.address?.toLowerCase();
+  let rows = store.tokens().map((c) => ({ c, m: metrics(c, store, now) }));
+  if (prefs.view === 'hot') rows = rows.filter(({ c }) => now - c.lastTradeAt < 30);
+  if (prefs.view === 'watch') rows = rows.filter(({ c }) => isWatched(c.address));
+  if (prefs.view === 'mine') rows = rows.filter(({ c }) => me && (c.creator.toLowerCase() === me || store.holdersOf(c.address).has(me)));
+  if (prefs.category !== 'all') rows = rows.filter(({ m }) => m.category === prefs.category);
+  const q = $('#search').value.trim().toLowerCase();
+  if (q) rows = rows.filter(({ c }) => c.name.toLowerCase().includes(q) || c.symbol.toLowerCase().includes(q) || c.address.toLowerCase() === q);
+  rows = rows.filter(({ m }) => passes(m));
+
+  const by = sorter(prefs.sort);
+  const order = (list, fallback) => list.sort(by || fallback);
+  const live = rows.filter(({ c }) => !c.curve.graduated);
+  const fresh = order(live.filter(({ m }) => m.progress < 50), (a, b) => b.c.createdAt - a.c.createdAt);
+  const near = order(live.filter(({ m }) => m.progress >= 50), (a, b) => b.m.progress - a.m.progress);
+  const grad = prefs.toggles.hideGrad ? [] : order(rows.filter(({ c }) => c.curve.graduated), (a, b) => b.m.last - a.m.last);
 
   const col = (id, title, list, emptyText) => `
     <div class="col" id="col-${id}">
       <div class="col-head"><h2>${title}</h2><span class="count">${list.length}</span></div>
       <div class="col-list">${list.length ? list.slice(0, 40).map(card).join('') : `<div class="empty">${emptyText}</div>`}</div>
     </div>`;
+  const filtered = activeFilterCount() || prefs.category !== 'all' || prefs.view !== 'all' || q;
   $('#board').innerHTML =
-    col('new', '<span class="badge">New</span> Fresh launches', fresh, 'No fresh coins yet. Be first.') +
-    col('near', '<span class="badge hot">Hot</span> About to graduate', near, 'Nothing past 50% yet.') +
-    col('grad', '<span class="badge grad">Done</span> Graduated', grad, 'No coin has graduated yet.');
-  $('#board').querySelectorAll('[data-quick]').forEach((b) => b.addEventListener('click', () => doBuy(b.dataset.quick, usdUnits(quickBuy))));
+    col('new', '<span class="badge">New</span> Fresh launches', fresh, filtered ? 'No coins match these filters.' : 'No fresh coins yet. Be first.') +
+    col('near', '<span class="badge hot">Hot</span> About to graduate', near, filtered ? 'No coins match these filters.' : 'Nothing past 50% yet.') +
+    col('grad', '<span class="badge grad">Done</span> Graduated', grad, prefs.toggles.hideGrad ? 'Graduated coins are hidden by your filters.' : 'No coin has graduated yet.');
+  $('#board').querySelectorAll('[data-quick]').forEach((b) => b.addEventListener('click', () => doBuy(b.dataset.quick, usdUnits(prefs.quickBuy))));
+  $('#board').querySelectorAll('[data-watch]').forEach((b) => b.addEventListener('click', () => { const on = toggleWatch(b.dataset.watch); b.setAttribute('aria-pressed', String(on)); toast(on ? 'Added to your watchlist' : 'Removed from your watchlist'); if (prefs.view === 'watch') renderBoard(); }));
 
-  // King of the hill: highest progress still on the curve
-  const king = [...live].sort((a, b) => progress(b) - progress(a))[0];
+  // King of the hill: highest progress still on the curve (ignores filters, like pump.fun)
+  const king = store.tokens().filter((c) => !c.curve.graduated).sort((a, b) => progress(b) - progress(a))[0];
   $('#koth').innerHTML = king ? `
     <a class="koth" href="#/t/${king.address}" aria-label="King of the hill: ${esc(king.name)}">
       <span class="crown">King of the hill</span>
@@ -195,23 +263,27 @@ function renderBoard() {
     <div><div class="stat-label">Settles in</div><div class="stat-value">~0.5s</div></div>`;
 }
 
-function card(c) {
-  const p = progress(c);
-  const ch = store.change(c.address, 300);
+const catLabel = (id) => CATEGORIES.find((k) => k.id === id)?.label || '';
+function card({ c, m }) {
+  const watched = isWatched(c.address);
+  const flags = [m.devPct >= 10 ? `<span class="flag warn" title="The creator holds ${m.devPct.toFixed(1)}% of the supply">Dev ${m.devPct.toFixed(0)}%</span>` : '', m.top10Pct >= 40 ? `<span class="flag warn" title="The 10 biggest wallets hold ${m.top10Pct.toFixed(1)}%">Top 10 ${m.top10Pct.toFixed(0)}%</span>` : '', m.hasSocials ? '<span class="flag">Socials</span>' : ''].join('');
   return `<div class="card" data-card="${c.address.toLowerCase()}">
     ${avatar(c)}
     <div class="card-main">
-      <div class="card-title"><a class="card-link" href="#/t/${c.address}"><b>${esc(c.name)}</b></a><span translate="no">$${esc(c.symbol)}</span></div>
-      <div class="card-meta"><span class="num">MC ${fmtUsd(mcap(c), 0)}</span><span>${ago(c.createdAt)}</span><span class="num">${store.trades(c.address).length} tx</span><span>${store.holdersOf(c.address).size} holders</span></div>
-      <div class="bar ${c.curve.graduated ? 'grad' : ''}"><i style="width:${p}%"></i></div>
+      <div class="card-title"><a class="card-link" href="#/t/${c.address}"><b>${esc(c.name)}</b></a><span translate="no">$${esc(c.symbol)}</span>${m.category !== 'other' ? `<span class="cat">${catLabel(m.category)}</span>` : ''}</div>
+      <div class="card-meta"><span class="num">MC ${fmtUsd(m.mcap, 0)}</span><span class="num">Vol ${fmtUsd(m.volume, 0)}</span><span>${ago(c.createdAt)}</span><span class="num">${m.trades} tx</span><span>${m.holders} holders</span></div>
+      <div class="bar ${c.curve.graduated ? 'grad' : ''}"><i style="width:${m.progress}%"></i></div>
+      ${flags ? `<div class="flags">${flags}</div>` : ''}
     </div>
-    <div class="card-side">${pct(ch)}${c.curve.graduated ? '<span class="badge grad">Graduated</span>' : `<button class="btn btn-sm btn-brand" data-quick="${c.address}" aria-label="Buy $${quickBuy} of ${esc(c.symbol)}">$${quickBuy}</button>`}</div>
+    <div class="card-side">
+      <button class="star" data-watch="${c.address}" aria-pressed="${watched}" aria-label="${watched ? 'Remove from' : 'Add to'} watchlist: ${esc(c.symbol)}">★</button>
+      ${pct(m.change)}${c.curve.migrated ? '<span class="badge grad">Graduated</span>' : c.curve.graduated ? '<span class="badge grad">Sold out</span>' : `<button class="btn btn-sm btn-brand" data-quick="${c.address}" aria-label="Buy $${prefs.quickBuy} of ${esc(c.symbol)}">$${prefs.quickBuy}</button>`}</div>
   </div>`;
 }
 
 function flashCard(token, t) {
   const el = document.querySelector(`[data-card="${token}"]`);
-  if (!el || reduced) return;
+  if (!el || reduced || !prefs.motion) return;
   const big = t.isBuy && toUsd(t.usdAmount) > 300;
   const cls = big ? 'jolt' : t.isBuy ? 'flash-up' : 'flash-down';
   el.classList.remove('jolt', 'flash-up', 'flash-down'); void el.offsetWidth; el.classList.add(cls);
@@ -237,7 +309,7 @@ function renderToken(address) {
             <div class="token-head">
               ${avatar(c, 'lg')}
               <div style="min-width:0">
-                <h1 id="tok-h">${esc(c.name)} <span class="muted" style="font-size:18px">$${esc(c.symbol)}</span></h1>
+                <h1 id="tok-h">${esc(c.name)} <span class="muted" style="font-size:18px">$${esc(c.symbol)}</span> <button class="star" id="tok-watch" aria-pressed="${isWatched(c.address)}" aria-label="Watchlist: ${esc(c.symbol)}">★</button></h1>
                 <div class="links">
                   <span class="addr">${short(c.address)}</span><button class="copy" data-copy="${c.address}" aria-label="Copy coin address">Copy</button>
                   <span class="muted">by ${short(c.creator)} · ${ago(c.createdAt)} ago</span>
@@ -323,6 +395,7 @@ function renderToken(address) {
   const tabs = ['trades', 'holders'];
   tabs.forEach((t) => $('#tab-' + t).addEventListener('click', () => { tabs.forEach((x) => $('#tab-' + x).setAttribute('aria-selected', String(x === t))); renderPane(c, t); }));
   renderPane(c, 'trades');
+  $('#tok-watch').addEventListener('click', (e) => { const on = toggleWatch(c.address); e.currentTarget.setAttribute('aria-pressed', String(on)); toast(on ? 'Added to your watchlist' : 'Removed from your watchlist'); });
   renderStake(c);
   tokenStats(c);
   updateQuote();
@@ -349,25 +422,52 @@ function tokenStats(c) {
   $('#last-price').textContent = list.length ? 'Last ' + fmtPrice(list[list.length - 1].price) : '';
 }
 
+let tradeFilter = { side: 'all', min: '' };
+const tradeOk = (t) => {
+  const me = store.wallet?.address?.toLowerCase();
+  if (tradeFilter.side === 'buy' && !t.isBuy) return false;
+  if (tradeFilter.side === 'sell' && t.isBuy) return false;
+  if (tradeFilter.side === 'mine' && (!me || t.trader.toLowerCase() !== me)) return false;
+  const min = Number(tradeFilter.min);
+  return !(min > 0 && toUsd(t.usdAmount) < min);
+};
+
 function renderPane(c, which) {
   const pane = $('#pane');
   if (which === 'holders') {
-    const h = [...store.holdersOf(c.address).entries()].sort((a, b) => (b[1] > a[1] ? 1 : -1)).slice(0, 25);
-    pane.innerHTML = `<table><thead><tr><th>#</th><th>Wallet</th><th class="td-r">Share of supply</th></tr></thead><tbody>
-      ${h.map(([a, b], i) => `<tr><td class="num">${i + 1}</td><td class="addr">${short(a)}${a === c.creator.toLowerCase() ? ' <span class="badge">dev</span>' : ''}</td><td class="td-r num">${(Number(b) / 1e13).toFixed(2)}%</td></tr>`).join('') || '<tr><td colspan="3" class="empty">No holders yet</td></tr>'}
+    const all = [...store.holdersOf(c.address).entries()].sort((a, b) => (b[1] > a[1] ? 1 : -1));
+    const h = all.slice(0, 25);
+    const pctOf = (b) => Number(b) / 1e13;
+    const top10 = all.slice(0, 10).reduce((a, [, b]) => a + pctOf(b), 0);
+    const dev = pctOf(store.holdersOf(c.address).get(c.creator.toLowerCase()) || 0n);
+    const me = store.wallet?.address?.toLowerCase();
+    pane.innerHTML = `<div class="holder-sum">
+        <div><span class="stat-label">Holders</span><span class="stat-value num">${all.length}</span></div>
+        <div><span class="stat-label">Top 10 hold</span><span class="stat-value num ${top10 >= 40 ? 'down' : ''}">${top10.toFixed(1)}%</span></div>
+        <div><span class="stat-label">Dev holds</span><span class="stat-value num ${dev >= 10 ? 'down' : ''}">${dev.toFixed(1)}%</span></div>
+      </div>
+      <table><thead><tr><th>#</th><th>Wallet</th><th class="td-r">Share of supply</th></tr></thead><tbody>
+      ${h.map(([a, b], i) => `<tr><td class="num">${i + 1}</td><td class="addr">${short(a)}${a === c.creator.toLowerCase() ? ' <span class="badge">dev</span>' : ''}${a === me ? ' <span class="badge">you</span>' : ''}</td><td class="td-r num"><span class="share"><i style="width:${Math.min(100, pctOf(b) * 4)}%"></i></span>${pctOf(b).toFixed(2)}%</td></tr>`).join('') || '<tr><td colspan="3" class="empty">No holders yet</td></tr>'}
       </tbody></table><p class="hint" style="padding:0 16px">Counted from launchpad trades. The curve itself holds the unsold coins.</p>`;
     return;
   }
-  const list = store.trades(c.address).slice(-60).reverse();
-  pane.innerHTML = `<table><thead><tr><th>Side</th><th>USD</th><th class="hide-sm">Coins</th><th>Wallet</th><th class="td-r">Age</th></tr></thead><tbody id="trade-rows">
-    ${list.map(tradeRow).join('') || '<tr><td colspan="5" class="empty">No trades yet. The first buy sets the tone.</td></tr>'}</tbody></table>`;
+  const list = store.trades(c.address).slice(-300).reverse().filter(tradeOk).slice(0, 60);
+  pane.innerHTML = `<div class="trade-filters" role="toolbar" aria-label="Filter trades">
+      ${[['all', 'All'], ['buy', 'Buys'], ['sell', 'Sells'], ['mine', 'Mine']].map(([v, l]) => `<button class="chip" data-tside="${v}" aria-pressed="${tradeFilter.side === v}">${l}</button>`).join('')}
+      <label class="visually-hidden" for="tmin">Smallest trade in USD</label>
+      <input class="input num tmin" id="tmin" inputmode="decimal" placeholder="Min $" value="${esc(tradeFilter.min)}">
+    </div>
+    <table><thead><tr><th>Side</th><th>USD</th><th class="hide-sm">Coins</th><th>Wallet</th><th class="td-r">Age</th></tr></thead><tbody id="trade-rows">
+    ${list.map((t) => tradeRow(t)).join('') || '<tr><td colspan="5" class="empty">No trades match.</td></tr>'}</tbody></table>`;
+  pane.querySelectorAll('[data-tside]').forEach((b) => b.addEventListener('click', () => { tradeFilter.side = b.dataset.tside; renderPane(c, 'trades'); }));
+  $('#tmin').addEventListener('change', (e) => { tradeFilter.min = e.target.value.replace(/[^0-9.]/g, ''); renderPane(c, 'trades'); });
 }
 const tradeRow = (t, isNew) => `<tr class="${isNew ? 'new' : ''} ${t.isBuy ? '' : 'sell'}"><td class="${t.isBuy ? 'up' : 'down'}">${t.isBuy ? 'Buy' : 'Sell'}</td><td class="num">${fmtUsd(t.usdAmount)}</td><td class="num hide-sm">${fmtTok(t.tokenAmount)}</td><td class="addr">${short(t.trader)}</td><td class="td-r muted">${ago(t.timestamp)}</td></tr>`;
 
 function tokenLive(t) {
   const c = store.token(view.token);
   const rows = $('#trade-rows');
-  if (rows && $('#tab-trades').getAttribute('aria-selected') === 'true') {
+  if (rows && $('#tab-trades').getAttribute('aria-selected') === 'true' && tradeOk(t)) {
     if (rows.querySelector('.empty')) rows.innerHTML = '';
     rows.insertAdjacentHTML('afterbegin', tradeRow(t, true));
     while (rows.children.length > 60) rows.lastElementChild.remove();
@@ -535,7 +635,26 @@ function renderCreate() {
           <div class="field"><label for="f-name">Coin name</label><input class="input" id="f-name" name="name" maxlength="32" required autocomplete="off" placeholder="Half Second Hound…"></div>
           <div class="field"><label for="f-sym">Ticker</label><input class="input" id="f-sym" name="symbol" maxlength="10" required autocomplete="off" spellcheck="false" placeholder="HSH…"></div>
         </div>
-        <div class="field"><label for="f-logo">Image link (https)</label><input class="input" id="f-logo" name="logoURI" type="url" maxlength="256" inputmode="url" placeholder="https://yoursite.com/coin.png…"></div>
+        <fieldset class="logo-box">
+          <legend>Coin image</legend>
+          <div class="logo-row">
+            <div class="logo-thumb" id="logo-thumb" aria-hidden="true"></div>
+            <div class="logo-actions">
+              <label class="btn" for="f-file">Upload Image</label>
+              <input class="visually-hidden" id="f-file" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+              <button class="btn" type="button" id="logo-clear" hidden>Remove</button>
+              <span class="hint">PNG, JPG, WebP or GIF, up to 8 MB. It's cropped to a square.</span>
+            </div>
+          </div>
+          <div class="field"><label for="f-prompt">Or describe it and let AI make it</label>
+            <textarea class="input" id="f-prompt" maxlength="300" placeholder="A grinning shiba in a racing helmet, neon green background…"></textarea></div>
+          <div class="ai-row">
+            <div class="seg ai-seg" role="group" aria-label="AI image maker">${AI_MODELS.map((m, i) => `<button type="button" data-model="${m.id}" aria-pressed="${i === 0}">${m.label}</button>`).join('')}</div>
+            <button class="btn btn-brand" type="button" id="logo-gen">Make Image</button>
+          </div>
+          <p class="hint" id="logo-status" role="status">${ACTIVE.launchpad ? 'Each AI image takes a few seconds.' : 'Preview: the AI button draws sample art here. On the live site it calls ChatGPT or Grok.'}</p>
+          <div class="field"><label for="f-logo">Or paste an image link (https)</label><input class="input" id="f-logo" name="logoURI" type="url" maxlength="256" inputmode="url" placeholder="https://yoursite.com/coin.png…"></div>
+        </fieldset>
         <div class="field"><label for="f-desc">Description</label><textarea class="input" id="f-desc" name="description" maxlength="280" placeholder="One line people will repeat."></textarea></div>
         <div class="grid-2">
           <div class="field"><label for="f-x">X link</label><input class="input" id="f-x" name="twitter" type="url" inputmode="url" placeholder="https://x.com/yourcoin…"></div>
@@ -555,14 +674,61 @@ function renderCreate() {
       </aside>
     </div>`;
   const form = $('#create-form');
+  const live = Boolean(ACTIVE.launchpad);
+  let logoData = ''; // preview only: a local image that never leaves the browser
+  let model = AI_MODELS[0].id;
+  const logoNow = () => logoData || $('#f-logo').value.trim();
+  const status = (msg, bad = false) => { const el = $('#logo-status'); el.textContent = msg; el.classList.toggle('err', bad); };
+  const setLogo = (src) => {
+    if (live) { $('#f-logo').value = src; logoData = ''; } else { logoData = src; $('#f-logo').value = ''; }
+    $('#logo-clear').hidden = !src;
+    preview();
+  };
+  const busy = (on) => { for (const b of [$('#logo-gen'), $('#f-file')]) b.disabled = on; $('#logo-gen').textContent = on ? 'Making…' : 'Make Image'; };
   const preview = () => {
     const d = Object.fromEntries(new FormData(form));
-    const c = { address: '0x0', name: d.name || 'Your coin', symbol: (d.symbol || 'TICKER').toUpperCase(), logoURI: d.logoURI, creator: store.wallet?.address || '0x0000000000000000000000000000000000000000', createdAt: Date.now() / 1000, hue: 72, curve: { virtualUsd: 4000n * 1000000n, virtualTokens: 1073000000n * 1000000n, tokensSold: 0n, realUsd: 0n, graduated: false } };
+    const logo = logoNow();
+    const c = { address: '0x0', name: d.name || 'Your coin', symbol: (d.symbol || 'TICKER').toUpperCase(), logoURI: logo, creator: store.wallet?.address || '0x0000000000000000000000000000000000000000', createdAt: Date.now() / 1000, hue: 72, curve: { virtualUsd: 4000n * 1000000n, virtualTokens: 1073000000n * 1000000n, tokensSold: 0n, realUsd: 0n, graduated: false } };
     $('#create-preview').innerHTML = `<div class="card" style="border:0">${avatar(c)}<div class="card-main"><div class="card-title"><b>${esc(c.name)}</b><span>$${esc(c.symbol)}</span></div><div class="card-meta"><span class="num">MC ${fmtUsd(mcap(c), 0)}</span><span>now</span></div><div class="bar"><i style="width:0%"></i></div></div></div>
       <p class="hint" style="padding:0 14px 14px">${esc(d.description || 'Your description shows here.')}</p>`;
   };
-  form.addEventListener('input', preview);
-  preview();
+  const paintThumb = () => {
+    const logo = logoNow();
+    $('#logo-thumb').innerHTML = logo && (/^https:\/\//i.test(logo) || logo.startsWith('data:image/')) ? `<img src="${esc(logo)}" alt="">` : '<span>No image yet</span>';
+  };
+  const basePreview = preview;
+  const fullPreview = () => { basePreview(); paintThumb(); };
+  form.addEventListener('input', fullPreview);
+  $('#f-file').addEventListener('change', async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    busy(true); status('Preparing your image…');
+    try {
+      const square = await squareImage(file);
+      setLogo(live ? await uploadLogo(square) : square);
+      status(live ? 'Image uploaded.' : 'Image added. In the preview it stays on this device.');
+    } catch (err2) { status(err2.message, true); } finally { busy(false); paintThumb(); }
+  });
+  form.querySelector('.ai-seg').addEventListener('click', (e) => {
+    const b = e.target.closest('button[data-model]');
+    if (!b) return;
+    model = b.dataset.model;
+    for (const x of form.querySelectorAll('.ai-seg button')) x.setAttribute('aria-pressed', String(x === b));
+  });
+  $('#logo-gen').addEventListener('click', async () => {
+    const prompt = $('#f-prompt').value.trim();
+    if (prompt.length < 3) { status('Describe the image first.', true); $('#f-prompt').focus(); return; }
+    const label = AI_MODELS.find((m) => m.id === model).label;
+    busy(true); status(`${label} is making your image…`);
+    try {
+      if (live) setLogo(await generateLogo(model, prompt));
+      else setLogo(sampleArt(prompt, $('#f-sym').value));
+      status(live ? `${label} made this image. Make another or keep it.` : `Sample art for the preview. On the live site ${label} makes the real image.`);
+    } catch (err2) { status(err2.message, true); } finally { busy(false); paintThumb(); }
+  });
+  $('#logo-clear').addEventListener('click', () => { setLogo(''); paintThumb(); status('Image removed.'); });
+  fullPreview();
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!store.wallet) return connect();
@@ -576,7 +742,7 @@ function renderCreate() {
     const btn = form.querySelector('[type=submit]');
     btn.disabled = true; btn.textContent = 'Launching…';
     try {
-      const addr = await source.launch({ name: d.name.trim(), symbol: sym, logoURI: d.logoURI || '', description: d.description || '', website: d.website || '', twitter: d.twitter || '', telegram: d.telegram || '', devBuyUsd: usdUnits(d.devBuy || 0), devBuyMinTokens: 0n });
+      const addr = await source.launch({ name: d.name.trim(), symbol: sym, logoURI: logoNow(), description: d.description || '', website: d.website || '', twitter: d.twitter || '', telegram: d.telegram || '', devBuyUsd: usdUnits(d.devBuy || 0), devBuyMinTokens: 0n });
       toast(`$${sym} is live`);
       location.hash = '#/t/' + addr;
     } catch (e2) { err.textContent = e2.shortMessage || e2.reason || e2.message; btn.disabled = false; btn.textContent = 'Launch Coin'; }
