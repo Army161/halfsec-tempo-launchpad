@@ -31,7 +31,9 @@ await sendAll(launch.transactions);
 const list = await call('halfsec_list_coins', { limit: 5 });
 assert.equal(list.total, 1);
 const coin = list.coins[0];
-assert.equal(coin.symbol, 'ADOG');
+assert.equal(coin.untrusted.symbol, 'ADOG');
+assert.equal(coin.symbol, undefined, 'launcher-typed text only appears under untrusted');
+assert.equal(launch.checks.launchpad.toLowerCase(), process.env.HALFSEC_LAUNCHPAD.toLowerCase());
 assert.ok(coin.progressPct > 0, 'dev buy moved the curve');
 console.log('ok - agent launched $ADOG, market cap $' + coin.marketCapUsd.toFixed(0));
 
@@ -39,6 +41,7 @@ const q = await call('halfsec_quote', { address: coin.address, side: 'buy', amou
 assert.ok(q.coinsOut > 0 && Math.abs(q.feeUsd - 2) < 0.01);
 const buy = await call('halfsec_build_trade', { address: coin.address, side: 'buy', amount: 100, from, agent: agentAddr, referrer: kolAddr });
 assert.ok(buy.transactions.length >= 1);
+for (const tx of buy.transactions) assert.ok([buy.checks.launchpad, buy.checks.pathUsd, coin.address].map((x) => x.toLowerCase()).includes(tx.to.toLowerCase()), 'every tx goes to the launchpad or the coin');
 await sendAll(buy.transactions);
 const bal = await call('halfsec_balances', { owner: from, coin: coin.address });
 assert.ok(bal.coin > q.coinsOut * 0.99, 'received the quoted coins');

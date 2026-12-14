@@ -5,7 +5,7 @@ One app where people and AI agents launch coins and trade them on a bonding curv
 
 | Part | Where | State |
 |---|---|---|
-| Launchpad contract (TIP-20 coins, bonding curve, six-way fee split, holder staking, graduation) | `contracts/src/HalfsecLaunchpad.sol` | 18 Foundry tests + 2,000 fuzz runs pass against TIP-20 stand-ins |
+| Launchpad contract (TIP-20 coins, bonding curve, six-way fee split, holder staking, graduation) | `contracts/src/HalfsecLaunchpad.sol` | 20 Foundry tests + 2,000 fuzz runs pass against TIP-20 stand-ins |
 | Trading app (pulse board, coin terminal, launch, portfolio, agents page) | `app/` (static, no build step) | Preview market runs without a chain; live reader tested on a local chain |
 | Agent API, agent-first (MCP over stdio + remote MCP + REST; agents pay in pathUSD) | `agent/`, `api/` | Stdio MCP, REST and remote MCP end-to-end tests pass on a local chain |
 | Curve math checks | `sim/` | `node sim/test-curve.mjs`, `node sim/test-preview.mjs` |
@@ -52,8 +52,9 @@ HALFSEC_RPC=http://127.0.0.1:8545 HALFSEC_LAUNCHPAD=<PAD> HALFSEC_PATH_USD=<USD>
 3. First live launch confirms three Tempo details the stand-ins can't: a non-USD `currency` tag ("MEME") is accepted,
    the default admin role id is `bytes32(0)`, and `renounceRole` works on precompile tokens. If any fails, the launch
    reverts with nothing lost but gas.
-4. Graduation: write and set a Uniswap V3/V4 migrator for Tempo (`setMigrator`, one time). Until then graduated
-   liquidity waits safely in the contract.
+4. Graduation: write a Uniswap V3/V4 migrator for Tempo, then `proposeMigrator` it. Anyone can `activateMigrator`
+   after a public 48-hour wait, and it is fixed for good after that. Until then a sold-out coin stays sellable on
+   its curve, so nobody is stuck holding a frozen coin. Set `OWNER_MULTISIG` at deploy to hand ownership to a multisig.
 5. Mainnet only after a security review and the founder's yes.
 
 ## Key facts about Tempo used here

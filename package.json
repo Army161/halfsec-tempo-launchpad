@@ -1,10 +1,11 @@
 {
   "name": "halfsec-tempo-launchpad",
   "private": true,
-  "type": "module",
-  "engines": { "node": ">=20" },
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
-    "test": "node sim/test-curve.mjs && node sim/test-preview.mjs",
+    "test": "node sim/test-curve.mjs && node sim/test-preview.mjs && node sim/test-limits.mjs",
     "dev": "python3 -m http.server 5173 --directory app",
     "api": "node agent/http-server.mjs"
   }

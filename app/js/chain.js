@@ -78,7 +78,7 @@ export function createChainSource(store, { onStatus = () => {} } = {}) {
     const t = new ethers.Contract(tokenAddr, TIP20_ABI, s);
     const allowance = await t.allowance(account, ACTIVE.launchpad);
     if (allowance >= amount) return;
-    const tx = await t.approve(ACTIVE.launchpad, ethers.MaxUint256);
+    const tx = await t.approve(ACTIVE.launchpad, amount); // exact amount, never unlimited
     await tx.wait();
   }
 

@@ -220,7 +220,7 @@ function flashCard(token, t) {
 // ── Token page ──
 let side = 'buy';
 let tf = 15;
-let slippage = 5; // percent
+let slippage = 2; // percent; audit M-3: low default, warning above 5%
 let chart = null;
 
 function renderToken(address) {
@@ -275,8 +275,9 @@ function renderToken(address) {
           <div class="presets">${side === 'buy' ? QUICK_BUYS.map((v) => `<button class="btn btn-sm num" data-preset="${v}">$${v}</button>`).join('') : [25, 50, 75, 100].map((v) => `<button class="btn btn-sm num" data-pct="${v}">${v}%</button>`).join('')}</div>
           <div class="quote" id="quote" aria-live="polite"></div>
           <div class="field"><label for="slip">Max slippage</label>
-            <select id="slip" class="input">${[1, 3, 5, 10, 20].map((v) => `<option value="${v}" ${v === slippage ? 'selected' : ''}>${v}%</option>`).join('')}</select></div>
-          <button class="btn big-btn ${side === 'buy' ? 'btn-up' : 'btn-down'}" id="go" ${c.curve.graduated ? 'disabled' : ''}>${c.curve.graduated ? 'Graduated: trades moved to the DEX' : side === 'buy' ? `Buy $${esc(c.symbol)}` : `Sell $${esc(c.symbol)}`}</button>
+            <select id="slip" class="input">${[1, 2, 3, 5, 10].map((v) => `<option value="${v}" ${v === slippage ? 'selected' : ''}>${v}%</option>`).join('')}</select>
+            <p class="hint" id="slip-warn" ${slippage > 5 ? '' : 'hidden'}>High slippage: someone can trade just before and after you and take part of your trade. Keep it at 1% to 3% when you can.</p></div>
+          <button class="btn big-btn ${side === 'buy' ? 'btn-up' : 'btn-down'}" id="go" ${c.curve.migrated || (c.curve.graduated && side === 'buy') ? 'disabled' : ''}>${c.curve.migrated ? 'Graduated: trades moved to the DEX' : c.curve.graduated && side === 'buy' ? 'Sold out: selling still works until the DEX listing' : side === 'buy' ? `Buy $${esc(c.symbol)}` : `Sell $${esc(c.symbol)}`}</button>
           <div class="err" id="trade-err" role="alert"></div>
           <div class="hint" id="bal"></div>
         </section>
@@ -310,7 +311,7 @@ function renderToken(address) {
   $('#main').querySelectorAll('[data-pct]').forEach((b) => b.addEventListener('click', async () => {
     const { token } = await source.balances(c.address); $('#amt').value = (toUsd((token * BigInt(b.dataset.pct)) / 100n)).toFixed(6); updateQuote();
   }));
-  $('#slip').addEventListener('change', (e) => { slippage = Number(e.target.value); updateQuote(); });
+  $('#slip').addEventListener('change', (e) => { slippage = Number(e.target.value); $('#slip-warn').hidden = slippage <= 5; updateQuote(); });
   $('#amt').addEventListener('input', updateQuote);
   $('#go').addEventListener('click', () => (store.wallet ? (side === 'buy' ? doBuy(c.address, usdUnits($('#amt').value || 0)) : doSell(c.address, usdUnits($('#amt').value || 0))) : connect()));
   $('#share').addEventListener('click', () => {

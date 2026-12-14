@@ -60,7 +60,7 @@ export function createPreviewSource(store) {
   }
 
   function trade(coin, trader, isBuy, amount, ts = Date.now() / 1000) {
-    if (coin.curve.graduated) return null;
+    if (coin.curve.migrated || (isBuy && coin.curve.graduated)) return null;
     try {
       if (isBuy) {
         const q = applyBuy(coin.curve, amount);

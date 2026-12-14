@@ -13,6 +13,30 @@ import { createTools, handleMcp, handleRest, DEFAULTS } from './tools.mjs';
 const tools = createTools(DEFAULTS);
 const PORT = Number(process.env.PORT || 8787);
 const MAX_BODY = 64 * 1024;
+// Audit M-5: limits that hold on any host, including a Vercel function.
+export const MAX_BATCH = 10; // JSON-RPC messages per request
+export const RATE_LIMIT = 60; // requests per minute per client, per server instance
+const hits = new Map();
+
+/** Fixed one-minute window per client. Best effort per instance; add a Vercel WAF rule for a hard limit. */
+export function rateLimited(clientId, now = Date.now()) {
+  const key = clientId || 'unknown';
+  const w = hits.get(key);
+  if (!w || now - w.start >= 60_000) { hits.set(key, { start: now, n: 1 }); if (hits.size > 10_000) hits.clear(); return false; }
+  w.n += 1;
+  return w.n > RATE_LIMIT;
+}
+
+/** Audit M-5: browsers send Origin; only our own site may call the MCP endpoint from a page. Agents send none. */
+export function originAllowed(origin, host) {
+  if (!origin) return true;
+  try {
+    const o = new URL(origin);
+    if (o.host === host) return true;
+    if (o.hostname === 'localhost' || o.hostname === '127.0.0.1') return true;
+    return (process.env.HALFSEC_ALLOWED_ORIGINS || '').split(',').map((x) => x.trim()).filter(Boolean).includes(o.origin);
+  } catch { return false; }
+}
 
 const send = (res, status, body) => {
   res.writeHead(status, { 'content-type': 'application/json', 'access-control-allow-origin': '*', 'access-control-allow-headers': 'content-type, mcp-protocol-version', 'access-control-allow-methods': 'GET, POST, OPTIONS' });
@@ -32,6 +56,7 @@ export async function route(method, url, bodyPromise) {
     if (method !== 'POST') return [405, { error: 'POST JSON-RPC to this endpoint' }];
     const body = await bodyPromise();
     if (Array.isArray(body)) {
+      if (body.length > MAX_BATCH) return [413, { error: `At most ${MAX_BATCH} messages per batch` }];
       const out = (await Promise.all(body.map((m) => handleMcp(tools, m)))).filter(Boolean);
       return out.length ? [200, out] : [202, undefined];
     }
@@ -43,7 +68,7 @@ export async function route(method, url, bodyPromise) {
   }
   if (u.pathname === '/api/v1/coins' && method === 'GET') {
     const q = Object.fromEntries(u.searchParams);
-    return handleRest(tools, 'list_coins', { limit: Number(q.limit || 20), offset: Number(q.offset || 0), sort: q.sort || 'new' });
+    return handleRest(tools, 'list_coins', { limit: Math.min(25, Number(q.limit || 20)), offset: Number(q.offset || 0), sort: q.sort || 'new' });
   }
   const m = u.pathname.match(/^\/api\/v1\/([a-z_]+)$/);
   if (m) {
@@ -56,6 +81,8 @@ export async function route(method, url, bodyPromise) {
 const isMain = process.argv[1] && realpathSync(fileURLToPath(import.meta.url)) === realpathSync(process.argv[1]);
 if (isMain) {
   http.createServer(async (req, res) => {
+    if (rateLimited(req.socket.remoteAddress)) return send(res, 429, { error: 'Too many requests: at most 60 a minute' });
+    if (req.url.startsWith('/mcp') && !originAllowed(req.headers.origin, req.headers.host)) return send(res, 403, { error: 'Origin not allowed' });
     try { const [status, body] = await route(req.method, req.url, () => readBody(req)); send(res, status, body); }
     catch (e) { send(res, 400, { error: e.message }); }
   }).listen(PORT, () => console.log(`HALFSEC agent API on http://localhost:${PORT}`));

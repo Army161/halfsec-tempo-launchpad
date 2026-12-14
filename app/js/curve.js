@@ -38,7 +38,8 @@ export function quoteBuy(c, usdIn, cfg = DEFAULTS) {
 }
 
 export function quoteSell(c, tokensIn, cfg = DEFAULTS) {
-  if (c.graduated || tokensIn > c.tokensSold) return { usdOut: 0n, fee: 0n, gross: 0n };
+  // Audit M-2: sold out but not yet migrated, the coin can still be sold back to the curve.
+  if (c.migrated || tokensIn > c.tokensSold) return { usdOut: 0n, fee: 0n, gross: 0n };
   let gross = (c.virtualUsd * tokensIn) / (c.virtualTokens + tokensIn);
   if (gross > c.realUsd) gross = c.realUsd;
   const fee = ceilDiv(gross * cfg.tradeFeeBps, BPS);
@@ -59,6 +60,7 @@ export function applySell(c, tokensIn, cfg = DEFAULTS) {
   const q = quoteSell(c, tokensIn, cfg);
   if (q.gross === 0n) throw new Error('TradeTooSmall');
   c.virtualUsd -= q.gross; c.virtualTokens += tokensIn; c.realUsd -= q.gross; c.tokensSold -= tokensIn;
+  if (c.graduated) c.graduated = false; // selling reopens a sold-out curve
   return q;
 }
 

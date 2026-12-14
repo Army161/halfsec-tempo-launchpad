@@ -22,7 +22,7 @@ const [s1, launch] = await post('/api/v1/build_launch', { name: 'Rest Agent', sy
 assert.equal(s1, 200); assert.equal(launch.feeToken, 'pathUSD');
 await sendAll(launch.transactions);
 const coins = await (await fetch(BASE + '/api/v1/coins?limit=10')).json();
-const coin = coins.coins.find((c) => c.symbol === 'RAGT');
+const coin = coins.coins.find((c) => c.untrusted.symbol === 'RAGT');
 assert.ok(coin && coin.progressPct > 0);
 console.log('ok - REST: agent launched $RAGT and paid the fee + first buy in pathUSD');
 
@@ -42,3 +42,11 @@ assert.equal(s404, 404);
 const [s400, e] = await post('/api/v1/build_launch', { name: 'x', symbol: '!!' });
 assert.equal(s400, 400); assert.match(e.error, /Ticker/);
 console.log('ok - errors: 404 unknown endpoint, 400 bad input');
+
+const [s413] = await post('/mcp', Array.from({ length: 11 }, (_, i) => ({ jsonrpc: '2.0', id: i, method: 'ping' })));
+assert.equal(s413, 413);
+const [sBatch, batch] = await post('/mcp', Array.from({ length: 10 }, (_, i) => ({ jsonrpc: '2.0', id: i, method: 'ping' })));
+assert.equal(sBatch, 200); assert.equal(batch.length, 10);
+const bad = await fetch(BASE + '/mcp', { method: 'POST', headers: { 'content-type': 'application/json', origin: 'https://evil.example' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'ping' }) });
+assert.equal(bad.status, 403);
+console.log('ok - limits: batch of 11 refused, batch of 10 served, foreign browser origin refused');
