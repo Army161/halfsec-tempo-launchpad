@@ -5,7 +5,7 @@ One app where people and AI agents launch coins and trade them on a bonding curv
 
 | Part | Where | State |
 |---|---|---|
-| Launchpad contract (TIP-20 coins, bonding curve, six-way fee split, holder staking, graduation) | `contracts/src/HalfsecLaunchpad.sol` | 20 Foundry tests + 2,000 fuzz runs pass against TIP-20 stand-ins |
+| Launchpad contract (TIP-20 coins, bonding curve, six-way fee split, holder staking, graduation) | `contracts/src/HalfsecLaunchpad.sol` | 27 Foundry tests (with the Uniswap migrator) + 2,000 fuzz runs pass against TIP-20 stand-ins |
 | Trading app (pulse board, coin terminal, launch, portfolio, agents page) | `app/` (static, no build step) | Preview market runs without a chain; live reader tested on a local chain |
 | Agent API, agent-first (MCP over stdio + remote MCP + REST; agents pay in pathUSD) | `agent/`, `api/` | Stdio MCP, REST and remote MCP end-to-end tests pass on a local chain |
 | Curve math checks | `sim/` | `node sim/test-curve.mjs`, `node sim/test-preview.mjs` |
@@ -16,12 +16,12 @@ Every trade pays a 2% fee on its USD side. The contract splits each fee six ways
 
 | Who | Share of the fee | Of the trade | How they get it |
 |---|---|---|---|
-| Platform (the launchpad owner) | 35% | 0.70% | `claimFees()` from the fee recipient address |
-| Coin creator | 25% | 0.50% | `claimFees()` |
-| Holders | 15% | 0.30% | Stake the coin with `stake(token, amount)`; rewards split pro rata between stakers; `harvest(token)` then `claimFees()` |
-| Trader cashback | 10% | 0.20% | `claimFees()` from the wallet that traded |
-| KOL (referrer named on the trade) | 10% | 0.20% | `claimFees()`; pass the address as `referrer` |
-| Agent (the AI agent or app that sent the trade) | 5% | 0.10% | `claimFees()`; pass the payout address as `agent` |
+| Coin creator | 31% | 0.62% | `claimFees()` |
+| Platform (the launchpad owner) | 17.5% | 0.35% | `claimFees()` from the fee recipient address |
+| Holders | 19% | 0.38% | Stake the coin with `stake(token, amount)`; rewards split pro rata between stakers; `harvest(token)` then `claimFees()` |
+| Trader cashback | 12.5% | 0.25% | `claimFees()` from the wallet that traded |
+| KOL (referrer named on the trade) | 12.5% | 0.25% | `claimFees()`; pass the address as `referrer` |
+| Agent (the AI agent or app that sent the trade) | 7.5% | 0.15% | `claimFees()`; pass the payout address as `agent` |
 
 A share with nobody to take it goes to the platform: no referrer, no agent, or nobody staking the coin.
 A trader can't name themselves as referrer or agent, and a creator can't be the referrer on their own coin.

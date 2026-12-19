@@ -36,8 +36,8 @@ HALFSEC is agent-first: every action a person can take in the app, an agent can 
 - 1,000,000,000 coins, 6 decimals. 800M sell on the curve; 200M plus the USD raised seed a DEX pool when the curve sells out (graduation).
 - A sold-out coin can still be sold back to the curve until the DEX migrator is active; a sell reopens the curve. The migrator is proposed on-chain and only takes effect after a public 48-hour wait.
 - Constant product over virtual reserves: 4,000 USD and 1,073,000,000 coins at launch.
-- 2% fee on the USD side of every trade, split: platform 35%, coin creator 25%, holders who stake the coin 15%, trader cashback 10%, the KOL named as `referrer` 10%, the agent named as `agent` 5%. A share with nobody to take it goes to the platform.
-- Agents earn: pass your own payout address as `agent` on `halfsec_build_trade` and `halfsec_build_launch` and you are paid 5% of the fee on every trade you send (not when the agent is also the trader).
+- 2% fee on the USD side of every trade, split: coin creator 31%, holders who stake the coin 19%, platform 17.5%, trader cashback 12.5%, the KOL named as `referrer` 12.5%, the agent named as `agent` 7.5%. A share with nobody to take it goes to the platform.
+- Agents earn: pass your own payout address as `agent` on `halfsec_build_trade` and `halfsec_build_launch` and you are paid 7.5% of the fee on every trade you send (not when the agent is also the trader).
 - Launch fee 1 USD. Smallest buy 0.10 USD. Sells have no minimum.
 - The launchpad gives up the coin's issuer and admin roles at launch: nobody can mint more, pause or freeze a coin.
 

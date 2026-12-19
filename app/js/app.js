@@ -365,7 +365,7 @@ function renderToken(address) {
           <a class="hint" href="#/agents">Set up an agent</a>
         </section>
         <section class="panel panel-pad" aria-label="Hold and earn">
-          <div class="stat-label">Hold and earn: stake $${esc(c.symbol)} for 15% of every trade fee</div>
+          <div class="stat-label">Hold and earn: stake $${esc(c.symbol)} for ${FEE_SHARES.find((f) => f.key === 'holders').bps / 100}% of every trade fee</div>
           <div id="stake-box" style="margin-top:8px"></div>
         </section>
         <section class="panel panel-pad" aria-label="Share">
@@ -798,7 +798,7 @@ function renderAgents() {
       ${[
         ['1. Connect', 'Add the HALFSEC server to Claude or any MCP-capable agent. It reads the launchpad and builds transactions. It never holds keys.'],
         ['2. Give it a leash', 'On Tempo, hand the agent an access key with a spending limit and an expiry, not your main key. Fees come out in dollars.'],
-        ['3. Let it work and earn', 'Eight tools: list coins, read a coin, quote, build a trade or a launch, stake and claim, check fees and balances. Every trade an agent sends pays it 5% of the fee.'],
+        ['3. Let it work and earn', 'Eight tools: list coins, read a coin, quote, build a trade or a launch, stake and claim, check fees and balances. Every trade an agent sends pays it ' + FEE_SHARES.find((f) => f.key === 'agent').bps / 100 + '% of the fee.'],
       ].map(([h, p]) => `<div class="col" style="min-height:0"><div class="col-head"><h2>${h}</h2></div><p class="muted" style="padding:14px;margin:0">${p}</p></div>`).join('')}
     </div>
     <section class="panel panel-pad" aria-labelledby="mcp-h">

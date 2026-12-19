@@ -61,11 +61,11 @@ export const QUICK_BUYS = [5, 20, 100, 500];
 // How every 2% trade fee is shared (basis points of the fee). Mirrors the deployed contract's
 // feeShares(); the live app reads the contract and uses these only in the preview market.
 export const FEE_SHARES = [
-  { key: 'platform', label: 'Platform', bps: 3500, note: 'Runs HALFSEC' },
-  { key: 'creator', label: 'Coin creator', bps: 2500, note: 'Whoever launched the coin' },
-  { key: 'holders', label: 'Holders', bps: 1500, note: 'Split between everyone staking the coin' },
-  { key: 'trader', label: 'Trader cashback', bps: 1000, note: 'Back to whoever made the trade' },
-  { key: 'kol', label: 'KOL', bps: 1000, note: 'The referrer named on the trade' },
-  { key: 'agent', label: 'Agent', bps: 500, note: 'The AI agent or app that sent the trade' },
+  { key: 'creator', label: 'Coin creator', bps: 3100, note: 'Whoever launched the coin' },
+  { key: 'holders', label: 'Holders', bps: 1900, note: 'Split between everyone staking the coin' },
+  { key: 'platform', label: 'Platform', bps: 1750, note: 'Runs HALFSEC' },
+  { key: 'trader', label: 'Trader cashback', bps: 1250, note: 'Back to whoever made the trade' },
+  { key: 'kol', label: 'KOL', bps: 1250, note: 'The referrer named on the trade' },
+  { key: 'agent', label: 'Agent', bps: 750, note: 'The AI agent or app that sent the trade' },
 ];
 export const TRADE_FEE_BPS = 200;

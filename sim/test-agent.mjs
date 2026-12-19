@@ -56,10 +56,10 @@ console.log('ok - agent sold half; pathUSD now', bal2.pathUsd.toFixed(2));
 
 // fee shares: the agent got 5% and the KOL 10% of the 2 USD fee on the 100 USD buy
 const fees = await call('halfsec_fees', { owner: agentAddr });
-assert.deepEqual(fees.sharesPctOfFee, { platform: 35, creator: 25, traderCashback: 10, holders: 15, kol: 10, agent: 5 });
-assert.ok(Math.abs(fees.claimableUsd - 0.1) < 0.001, 'agent earned 5% of the fee');
-assert.ok(Math.abs((await call('halfsec_fees', { owner: kolAddr })).claimableUsd - 0.2) < 0.001, 'KOL earned 10% of the fee');
-console.log('ok - fee split: agent', fees.claimableUsd, 'USD, KOL 0.2 USD');
+assert.deepEqual(fees.sharesPctOfFee, { platform: 17.5, creator: 31, traderCashback: 12.5, holders: 19, kol: 12.5, agent: 7.5 });
+assert.ok(Math.abs(fees.claimableUsd - 0.15) < 0.001, 'agent earned 7.5% of the fee');
+assert.ok(Math.abs((await call('halfsec_fees', { owner: kolAddr })).claimableUsd - 0.25) < 0.001, 'KOL earned 12.5% of the fee');
+console.log('ok - fee split: agent', fees.claimableUsd, 'USD, KOL 0.25 USD');
 
 // holders: stake, someone trades, rewards accrue, harvest and claim
 const stakeAmt = Math.floor(bal2.coin);
@@ -67,7 +67,7 @@ await sendAll((await call('halfsec_build_rewards', { action: 'stake', coin: coin
 await sendAll((await call('halfsec_build_trade', { address: coin.address, side: 'buy', amount: 200, from })).transactions);
 const mine = await call('halfsec_fees', { owner: from, coin: coin.address });
 assert.equal(mine.staked, stakeAmt);
-assert.ok(Math.abs(mine.pendingHolderRewardsUsd - 0.6) < 0.001, 'sole staker earned the 15% holder share of a 4 USD fee');
+assert.ok(Math.abs(mine.pendingHolderRewardsUsd - 0.76) < 0.001, 'sole staker earned the 19% holder share of a 4 USD fee');
 await sendAll((await call('halfsec_build_rewards', { action: 'harvest', coin: coin.address, from })).transactions);
 const before = (await call('halfsec_balances', { owner: from })).pathUsd;
 const owed = (await call('halfsec_fees', { owner: from })).claimableUsd;

@@ -12,9 +12,9 @@ const { createChainSource } = await import('../app/js/chain.js');
 const src = createChainSource(store);
 await src.start();
 const coins = store.tokens();
-assert.equal(coins.length, 1);
-const c = coins[0];
-assert.equal(c.symbol, 'ADOG');
+// test-agent launches $ADOG; test-http may add $RAGT, so find the coin by its ticker.
+const c = coins.find((x) => x.symbol === 'ADOG');
+assert.ok(c, 'the ADOG launch from test-agent was read');
 const trades = store.trades(c.address);
 assert.equal(trades.length, 4, 'dev buy, buy, sell, buy');
 assert.deepEqual(trades.map((t) => t.isBuy), [true, true, false, true]);

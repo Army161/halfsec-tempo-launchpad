@@ -48,7 +48,7 @@ export function createPreviewSource(store) {
     return coin;
   }
 
-  // Preview fee accrual for the preview wallet, using the same six-way split as the contract.
+  // Preview fee accrual for the preview wallet, using the same split as the contract.
   // Other stakers are simulated as a fixed 100M coins, so a preview holder earns a realistic slice.
   const SIM_OTHER_STAKED = 100_000_000n * 1_000_000n;
   function accrue(coin, trader, fee) {

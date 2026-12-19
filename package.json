@@ -5,7 +5,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node sim/test-curve.mjs && node sim/test-preview.mjs && node sim/test-limits.mjs && node sim/test-logo.mjs && node sim/test-board.mjs",
+    "test": "node sim/test-curve.mjs && node sim/test-preview.mjs && node sim/test-limits.mjs && node sim/test-logo.mjs && node sim/test-board.mjs && node sim/check-abi.mjs",
     "dev": "python3 -m http.server 5173 --directory app",
     "api": "node agent/http-server.mjs"
   },

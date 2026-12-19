@@ -146,7 +146,7 @@ export function createTools({ rpc: RPC, launchpad: LAUNCHPAD, pathUsd: PATH_USD 
           address: { type: 'string' }, side: { type: 'string', enum: ['buy', 'sell'] }, amount: { type: 'number', description: 'USD for buys, coins for sells' },
           slippageBps: { type: 'number', default: 200, maximum: 1000, description: 'Most the price may move against you, in basis points (200 = 2%, at most 1000)' }, from: { type: 'string', description: 'Sender address, to check allowances' },
           referrer: { type: 'string', description: 'KOL who referred the trade; paid 10% of the fee' },
-          agent: { type: 'string', description: 'Your agent payout address; paid 5% of the fee on every trade you send (not when it is also the sender)' },
+          agent: { type: 'string', description: 'Your agent payout address; paid 7.5% of the fee on every trade you send (not when it is also the sender)' },
         },
       },
       async run({ address, side, amount, slippageBps = 200, from, referrer, agent }) {
@@ -178,7 +178,7 @@ export function createTools({ rpc: RPC, launchpad: LAUNCHPAD, pathUsd: PATH_USD 
         properties: {
           name: { type: 'string', maxLength: 32 }, symbol: { type: 'string', minLength: 2, maxLength: 10 }, logoURI: { type: 'string' }, description: { type: 'string', maxLength: 280 },
           website: { type: 'string' }, twitter: { type: 'string' }, telegram: { type: 'string' }, devBuyUsd: { type: 'number', default: 0 }, from: { type: 'string' },
-          agent: { type: 'string', description: 'Your agent payout address; paid 5% of the first buy\'s fee' },
+          agent: { type: 'string', description: 'Your agent payout address; paid 7.5% of the first buy\'s fee' },
         },
       },
       async run(p) {
