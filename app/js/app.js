@@ -28,7 +28,7 @@ const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 function avatar(c, cls = '') {
   if (c.logoURI && (/^https:\/\//i.test(c.logoURI) || /^data:image\/(png|jpeg|webp|gif);base64,[a-z0-9+/=]+$/i.test(c.logoURI))) return `<img class="avatar ${cls}" src="${esc(c.logoURI)}" alt="" width="52" height="52" loading="lazy">`;
   const h = c.hue ?? 72;
-  return `<span class="avatar ${cls}" aria-hidden="true" style="background:linear-gradient(135deg,hsl(${h} 95% 62%),hsl(${(h + 50) % 360} 90% 45%))">${esc(c.symbol.slice(0, 2))}</span>`;
+  return `<span class="avatar ${cls}" aria-hidden="true" style="background:linear-gradient(135deg,hsl(${h} 58% 56%),hsl(${(h + 32) % 360} 62% 34%))">${esc(c.symbol.slice(0, 2))}</span>`;
 }
 
 function toast(msg, bad = false) {
@@ -125,9 +125,9 @@ function renderHome() {
     <section class="hero" aria-labelledby="hero-h">
       <div class="hero-copy" data-enter>
         <div>
-          <div class="kicker">Built on Tempo, the payments chain from Stripe and Paradigm</div>
-          <h1 id="hero-h">They built it for payroll.<br><em>We built it for degens.</em></h1>
-          <p>Launch a coin for $1 and trade it on a bonding curve that settles in about half a second, with 1-second candles and fees in dollars. No gas token, no waiting.</p>
+          <div class="kicker">Built on Tempo</div>
+          <h1 id="hero-h">Launch a market.<br><em>Settled in half a second.</em></h1>
+          <p>Create a token for $1 and trade it on a bonding curve with one-second candles. Every fee is in dollars, with no gas token to buy.</p>
         </div>
         <div class="hero-actions">
           <a class="btn btn-brand" href="#/create">Launch a Coin</a>
@@ -595,7 +595,7 @@ function drawChart(c) {
     const y = (p) => top + (1 - (p - lo) / span) * (bottom - top);
     const n = Math.max(data.length, 30);
     const cw = (w - padR - 12) / n;
-    ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.fillStyle = muted; ctx.font = '11px "JetBrains Mono", monospace';
+    ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.fillStyle = muted; ctx.font = '11px Inter, system-ui, sans-serif';
     for (let i = 0; i <= 4; i++) {
       const p = lo + (span * i) / 4, yy = y(p);
       ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(w - padR, yy); ctx.stroke();
