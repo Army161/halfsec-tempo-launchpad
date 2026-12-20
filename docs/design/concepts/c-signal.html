@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept C: Signal</title>
+<meta name="claude:search" content="Concept board for the HALFSEC launchpad, direction C: a deep black, product-first trading look. A live ring of 120 ticks lights one tick per Tempo block behind the headline, with a floating trade panel and a periwinkle accent.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050608;--s1:#0c0e12;--s2:#13161c;--line:#1e222b;--ink:#eef1f6;--ink-2:#a3aab8;--mute:#6f7787;--acc:#8b9cff;--mint:#5ee0b0;--rose:#ff7d8a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Geist,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;gap:26px;padding:16px max(4vw,16px);border-bottom:1px solid var(--line)}
+.mark{display:flex;align-items:center;gap:10px;font:600 16px/1 Geist;letter-spacing:-.01em}.mark i{width:18px;height:18px;border-radius:50%;background:conic-gradient(var(--acc) 0 180deg,#2a2f3a 180deg)}
+.top nav{display:flex;gap:22px;font-size:14px;color:var(--ink-2)}.sp{flex:1}
+.blk{font:500 12px 'Geist Mono';color:var(--mute);display:flex;gap:8px;align-items:center}.blk i{width:6px;height:6px;border-radius:50%;background:var(--mint)}
+.btn{height:36px;padding:0 16px;border-radius:8px;display:inline-flex;align-items:center;font-size:14px;font-weight:500;border:1px solid var(--line);background:var(--s1);color:var(--ink)}.btn.p{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hero{position:relative;display:grid;place-items:center;text-align:center;padding:90px max(4vw,16px) 40px;overflow:hidden}
+canvas{position:absolute;left:50%;top:50%;width:min(1100px,140vw);aspect-ratio:1;transform:translate(-50%,-44%);opacity:.9}
+.hero>div{position:relative}
+.hero h1{font:300 clamp(48px,7vw,104px)/.98 Geist;letter-spacing:-.05em;margin:0 0 20px}
+.hero h1 span{color:var(--ink-2)}
+.hero p{font-size:18px;color:var(--ink-2);max-width:48ch;margin:0 auto 30px}
+.acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.app{position:relative;margin:56px auto 0;width:min(1080px,100%);display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:14px;overflow:hidden;text-align:left;box-shadow:0 40px 120px -20px rgba(139,156,255,.25)}
+.app>div{background:var(--s1);padding:18px}
+.app h3{margin:0 0 4px;font:500 18px Geist}.app small{color:var(--mute);font-size:13px}
+.chart{height:220px;margin-top:14px;display:flex;align-items:flex-end;gap:3px}.chart i{flex:1;border-radius:2px 2px 0 0;background:var(--mint);opacity:.85}.chart i.d{background:var(--rose)}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:var(--s2);border-radius:8px;padding:3px;margin:12px 0}.seg span{text-align:center;padding:8px;border-radius:6px;font-size:14px;font-weight:500;color:var(--ink-2)}.seg span:first-child{background:var(--mint);color:#04120c}
+.inp{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--s2);display:flex;align-items:center;justify-content:space-between;padding:0 12px;font:500 15px 'Geist Mono'}
+.q{font:400 13px 'Geist Mono';color:var(--ink-2);display:grid;gap:6px;margin:14px 0}.q div{display:flex;justify-content:space-between}
+.go{height:46px;border-radius:8px;background:var(--acc);color:#080b24;display:grid;place-items:center;font-weight:600}
+.sw{display:flex;gap:10px;justify-content:center;margin:40px 0 56px;flex-wrap:wrap}.sw i{width:110px;height:56px;border-radius:8px;display:flex;align-items:flex-end;padding:8px;font:500 11px 'Geist Mono';font-style:normal;border:1px solid var(--line)}
+@media(max-width:860px){.app{grid-template-columns:1fr}.top nav{display:none}}
+</style>
+<header class="top"><span class="mark"><i></i>HALFSEC</span><nav><span>Pulse</span><span>Real assets</span><span>Credit</span><span>Agents</span></nav><span class="sp"></span><span class="blk"><i></i>Block 4,812,079</span><span class="btn">Sign in</span><span class="btn p">Launch</span></header>
+<section class="hero">
+  <canvas id="ring" width="1100" height="1100" aria-label="A ring of 120 ticks that lights one tick per Tempo block"></canvas>
+  <div>
+    <h1>Every half second,<br><span>a new market clears.</span></h1>
+    <p>Tokens, credit pools and real assets on one live board. Built for people and their agents, settled on Tempo.</p>
+    <div class="acts"><span class="btn p">Open the board</span><span class="btn">Connect an agent</span></div>
+    <div class="app">
+      <div><h3>Kingfisher Receivables</h3><small>Invoices · 60 days · 9.8% APY · sample data</small><div class="chart" id="chart"></div></div>
+      <div><small>Trade</small><div class="seg"><span>Buy</span><span>Sell</span></div><div class="inp"><span>2,400</span><span style="color:var(--mute)">USD</span></div><div class="q"><div><span>You receive</span><span>2,353.1 KFR</span></div><div><span>Fee</span><span>$0.02</span></div><div><span>Settles in</span><span>~0.5 s</span></div></div><div class="go">Buy KFR</div></div>
+    </div>
+  </div>
+</section>
+<div class="sw"><i style="background:#050608">Black #050608</i><i style="background:#13161c">Surface #13161c</i><i style="background:#8b9cff;color:#080b24">Periwinkle #8b9cff</i><i style="background:#5ee0b0;color:#04120c">Mint #5ee0b0</i><i style="background:#ff7d8a;color:#1a0508">Rose #ff7d8a</i></div>
+<script>
+{
+const c=document.getElementById('ring'),x=c.getContext('2d'),N=120,R=470;let lit=0;
+const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function draw(){x.clearRect(0,0,1100,1100);x.save();x.translate(550,550);
+ for(let i=0;i<N;i++){const a=i/N*Math.PI*2-Math.PI/2,age=(lit-i+N)%N,on=age<24,len=i%10===0?46:28;
+  x.strokeStyle=on?'rgba(139,156,255,'+(1-age/24).toFixed(2)+')':'rgba(255,255,255,.08)';x.lineWidth=i%10===0?3:2;
+  x.beginPath();x.moveTo(Math.cos(a)*R,Math.sin(a)*R);x.lineTo(Math.cos(a)*(R-len),Math.sin(a)*(R-len));x.stroke()}
+ x.restore()}
+draw();if(!red)setInterval(()=>{lit=(lit+1)%N;draw()},500);else{lit=30;draw()}
+document.getElementById('chart').innerHTML=Array.from({length:48},(_,i)=>{const h=30+Math.round(50*Math.abs(Math.sin(i*.37))+i*1.1);return '<i class="'+(i%7===3?'d':'')+'" style="height:'+Math.min(100,h)+'%"></i>'}).join('');
+}
+</script>
+</body>
+</html>

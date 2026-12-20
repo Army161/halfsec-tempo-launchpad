@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept A: Split second</title>
+<meta name="claude:search" content="Concept board for the HALFSEC launchpad, direction A: a horology-inspired look built on a split-seconds chronograph dial. Dark blued-steel hero with a generated guilloché dial, an elegant serif headline and an enamel-white band below with a market row.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--night:#0a0f1a;--night-2:#111827;--enamel:#f3f1ea;--enamel-2:#e9e5da;--ink:#121722;--ink-2:#4a5160;--steel:#8c97ab;--blue:#2c4fa3;--blue-hi:#8fb0ff;--ruby:#a3102f;--up:#1f6b4f;--line:rgba(18,23,34,.12);--line-n:rgba(220,228,245,.12)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--night);color:#e8ecf4;font:16px/1.55 Geist,Inter,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;gap:28px;padding:20px max(5vw,16px);position:relative;z-index:2}
+.mark{display:flex;align-items:center;gap:10px;font:400 22px/1 'Instrument Serif',serif;letter-spacing:.01em}
+.mark i{width:22px;height:22px;border-radius:50%;border:1px solid var(--blue-hi);background:conic-gradient(var(--blue-hi) 0 180deg,transparent 180deg)}
+.top nav{display:flex;gap:26px;font-size:14px;color:#aeb7c8}.top .sp{flex:1}
+.pill{height:40px;padding:0 20px;border-radius:999px;border:1px solid var(--line-n);display:inline-flex;align-items:center;font-size:14px;color:#e8ecf4;background:transparent}
+.pill.solid{background:#e8ecf4;color:var(--night);border-color:#e8ecf4;font-weight:500}
+.hero{position:relative;min-height:760px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);align-items:center;padding:0 max(5vw,16px) 64px;overflow:hidden;background:radial-gradient(60% 80% at 78% 45%,#16244a 0%,var(--night) 70%)}
+.hero h1{font:400 clamp(56px,7.4vw,118px)/.95 'Instrument Serif',serif;letter-spacing:-.02em;margin:0 0 28px}
+.hero h1 em{color:var(--blue-hi)}
+.hero p{font-size:19px;color:#b9c2d3;max-width:46ch;margin:0 0 36px;font-weight:300}
+.lab{font:500 12px/1 'Geist Mono',monospace;color:var(--steel);margin-bottom:26px;display:block}
+.acts{display:flex;gap:12px;flex-wrap:wrap}
+.dialwrap{position:relative;width:min(100%,680px);justify-self:end}.dialwrap svg{aspect-ratio:1}
+.dialwrap svg{width:100%;height:100%;display:block;filter:drop-shadow(0 40px 80px rgba(0,0,0,.6))}
+.cap{position:static;margin:14px 0 0 auto;font:400 15px/1.4 'Instrument Serif',serif;font-style:italic;color:#aab4c6;max-width:260px;text-align:right}
+.cap b{display:block;font:500 11px/1 'Geist Mono',monospace;font-style:normal;color:var(--steel);margin-bottom:8px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line-n);background:var(--night)}
+.stats div{padding:22px max(2vw,16px);border-right:1px solid var(--line-n)}
+.stats small{display:block;font-size:13px;color:var(--steel)}.stats b{font:400 30px/1.2 'Instrument Serif',serif}
+.band{background:var(--enamel);color:var(--ink);padding:88px max(5vw,16px)}
+.band h2{font:400 clamp(40px,4.6vw,68px)/1 'Instrument Serif',serif;margin:0 0 10px;letter-spacing:-.015em}.band h2 em{color:var(--blue)}
+.band>p{color:var(--ink-2);max-width:56ch;margin:0 0 40px}
+.rows{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:56px minmax(0,1.6fr) repeat(3,minmax(0,1fr)) 120px;gap:20px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line);font-variant-numeric:tabular-nums}
+.row svg{width:56px;height:56px}.row b{font:400 24px/1 'Instrument Serif',serif;display:block}.row span{font-size:13px;color:var(--ink-2)}
+.row .num{font:500 15px 'Geist Mono',monospace}.up{color:var(--up)}
+.row button{height:38px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--enamel);font:500 14px Geist,sans-serif}
+.sw{display:flex;gap:10px;margin-top:40px;flex-wrap:wrap}.sw i{width:120px;height:64px;border-radius:6px;display:flex;align-items:flex-end;padding:8px;font:500 11px 'Geist Mono',monospace;font-style:normal;border:1px solid var(--line)}
+@media(max-width:860px){.hero{grid-template-columns:1fr;padding-top:20px}.dialwrap{justify-self:center;order:-1;width:100%}.top nav{display:none}.stats{grid-template-columns:1fr 1fr}.row{grid-template-columns:48px 1fr auto}.row>:nth-child(n+3):not(:last-child){display:none}}
+</style>
+<header class="top"><span class="mark"><i></i>Halfsec</span><nav><span>Markets</span><span>Real assets</span><span>Credit</span><span>Launch</span></nav><span class="sp"></span><span class="pill">Connect wallet</span></header>
+<section class="hero">
+  <div>
+    <span class="lab">Cal. 0.5 · Tempo</span>
+    <h1>Settled in<br><em>a split second.</em></h1>
+    <p>Launch a token, fund a credit pool or trade a real asset. Every order clears on Tempo in about half a second, priced in dollars.</p>
+    <div class="acts"><span class="pill solid">Enter the market</span><span class="pill">Launch a token</span></div>
+  </div>
+  <div class="dialwrap"><svg id="dial" viewBox="-360 -360 720 720" aria-label="A split-seconds chronograph dial drawn from a coin address"></svg>
+    <p class="cap"><b>Plate I</b>Every token gets its own guilloché dial, turned from its address. Two hands, split at the moment of settlement.</p></div>
+</section>
+<div class="stats"><div><small>Settles in</small><b>0.5 s</b></div><div><small>Tokens issued</small><b>1,284</b></div><div><small>In credit pools</small><b>$4.1M</b></div><div><small>Fees</small><b>In dollars</b></div></div>
+<section class="band">
+  <h2>The register, <em>in plain view.</em></h2>
+  <p>Every market on Halfsec, its dial, its price and what has been repaid. Sample figures for this concept board.</p>
+  <div class="rows" id="rows"></div>
+  <div class="sw"><i style="background:#0a0f1a;color:#e8ecf4">Night #0a0f1a</i><i style="background:#f3f1ea">Enamel #f3f1ea</i><i style="background:#2c4fa3;color:#fff">Blued steel #2c4fa3</i><i style="background:#8c97ab">Steel #8c97ab</i><i style="background:#a3102f;color:#fff">Ruby #a3102f</i></div>
+</section>
+<script>
+{
+const ns='http://www.w3.org/2000/svg';
+function guilloche(svg,seed,R,opts={}){
+  const g=document.createElementNS(ns,'g');let s=seed;const rnd=()=>(s=(s*16807)%2147483647)/2147483647;
+  const petals=6+Math.floor(rnd()*6),lines=opts.lines||64,col=opts.col||'#8fb0ff';
+  for(let k=0;k<lines;k++){
+    const r0=R*(0.18+0.78*k/lines),amp=R*0.06*(1-k/lines*0.6),ph=k*0.21;let d='';
+    for(let i=0;i<=360;i++){const t=i/360*Math.PI*2,r=r0+amp*Math.sin(petals*t+ph)+amp*0.4*Math.sin(petals*2*t-ph);d+=(i?'L':'M')+(r*Math.cos(t)).toFixed(1)+' '+(r*Math.sin(t)).toFixed(1)}
+    const p=document.createElementNS(ns,'path');p.setAttribute('d',d);p.setAttribute('fill','none');p.setAttribute('stroke',col);p.setAttribute('stroke-width',opts.w||0.6);p.setAttribute('opacity',(0.25+0.6*(k%4===0)).toFixed(2));g.appendChild(p)}
+  svg.appendChild(g);return g}
+const dial=document.getElementById('dial');
+dial.innerHTML='<defs><radialGradient id="face" cx="40%" cy="35%"><stop offset="0" stop-color="#20366e"/><stop offset=".7" stop-color="#0f1d3f"/><stop offset="1" stop-color="#070d1c"/></radialGradient><linearGradient id="bez" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9d2e3"/><stop offset=".5" stop-color="#5b6577"/><stop offset="1" stop-color="#dfe5f0"/></linearGradient></defs><circle r="350" fill="url(#bez)"/><circle r="330" fill="url(#face)"/>';
+guilloche(dial,987654,300,{lines:72});
+for(let i=0;i<120;i++){const a=i/120*Math.PI*2,l=i%10===0?22:8,r=318;const t=document.createElementNS(ns,'line');t.setAttribute('x1',Math.cos(a)*r);t.setAttribute('y1',Math.sin(a)*r);t.setAttribute('x2',Math.cos(a)*(r-l));t.setAttribute('y2',Math.sin(a)*(r-l));t.setAttribute('stroke','#dfe6f5');t.setAttribute('stroke-width',i%10===0?2.4:1);t.setAttribute('opacity',i%10===0?.95:.55);dial.appendChild(t)}
+dial.insertAdjacentHTML('beforeend','<circle r="74" fill="#0b142b" stroke="#c9d2e3" stroke-width="1.5"/><text y="-18" text-anchor="middle" fill="#dfe6f5" font-family="Instrument Serif" font-size="30">0.5</text><text y="14" text-anchor="middle" fill="#8c97ab" font-family="Geist Mono" font-size="11" letter-spacing="2">SECONDS</text><g id="h1"><path d="M0 40 L-3 0 L0 -300 L3 0 Z" fill="#e8ecf4"/></g><g id="h2"><path d="M0 40 L-2.5 0 L0 -290 L2.5 0 Z" fill="#c8243f"/></g><circle r="9" fill="#c9d2e3"/><circle r="3.5" fill="#a3102f"/>');
+let t0=performance.now();const h1=document.getElementById('h1'),h2=document.getElementById('h2');
+const red=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function tick(now){const s=(now-t0)/1000;const a=(s%60)*6;h1.setAttribute('transform','rotate('+a+')');const split=Math.floor(s/0.5)*0.5;h2.setAttribute('transform','rotate('+((split%60)*6-2)+')');if(!red)requestAnimationFrame(tick)}
+tick(t0+9000);
+const coins=[['Kingfisher Receivables','Invoices · 60 days','$1.00','9.8% APY','82% funded',111],['Harbor Credit Note','Private credit · 12 mo','$1.02','11.2% APY','64% funded',222],['Ohio Duplex No. 3','Real estate · rent share','$24.10','7.4% yield','Open',333],['HALF Hound','Token · bonding curve','$0.00041','+18.2% 24h','91% to DEX',444]];
+document.getElementById('rows').innerHTML=coins.map(c=>'<div class="row"><svg viewBox="-100 -100 200 200" data-s="'+c[5]+'"></svg><div><b>'+c[0]+'</b><span>'+c[1]+'</span></div><span class="num">'+c[2]+'</span><span class="num up">'+c[3]+'</span><span>'+c[4]+'</span><button>View</button></div>').join('');
+document.querySelectorAll('.row svg').forEach(s=>{s.innerHTML='<circle r="96" fill="#e9e5da" stroke="#c9c2b2"/>';guilloche(s,+s.dataset.s,88,{lines:22,col:'#2c4fa3',w:.7})});
+}
+</script>
+</body>
+</html>

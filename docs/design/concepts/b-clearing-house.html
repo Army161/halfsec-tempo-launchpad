@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Concept B: Clearing house</title>
+<meta name="claude:search" content="Concept board for the HALFSEC launchpad, direction B: an institutional payments look with a white canvas, navy type, one cobalt accent and a stack of floating glass settlement receipts lit by soft color, with a dark product band below.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@300;400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#ffffff;--soft:#f5f7fb;--ink:#0b1a2e;--ink-2:#41516a;--mute:#6c7a90;--line:#e3e8ef;--cobalt:#3341f0;--teal:#14c3c9;--apricot:#ff9b66;--navy:#0a1730;--up:#0a9d6a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{display:flex;align-items:center;gap:28px;padding:18px max(5vw,16px);position:relative;z-index:3}
+.mark{display:flex;align-items:center;gap:10px;font:500 18px/1 'Inter Tight';letter-spacing:-.01em}.mark i{width:20px;height:20px;border-radius:50%;background:linear-gradient(90deg,var(--cobalt) 50%,transparent 50%);box-shadow:inset 0 0 0 2px var(--cobalt)}
+.top nav{display:flex;gap:24px;font-size:14px;color:var(--ink-2)}.sp{flex:1}
+.btn{height:40px;padding:0 20px;border-radius:999px;display:inline-flex;align-items:center;font-size:14px;font-weight:500;border:1px solid var(--line);background:#fff;color:var(--ink)}
+.btn.p{background:var(--cobalt);border-color:var(--cobalt);color:#fff;box-shadow:0 8px 20px -8px rgba(51,65,240,.6)}
+.hero{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:40px;align-items:center;padding:56px max(5vw,16px) 110px;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-30% -20% 10% 35%;background:radial-gradient(40% 50% at 70% 40%,var(--apricot),transparent 70%),radial-gradient(45% 55% at 45% 60%,var(--cobalt),transparent 70%),radial-gradient(35% 45% at 80% 75%,var(--teal),transparent 70%);transform:skewY(-8deg);opacity:.75;filter:blur(10px)}
+.hero>*{position:relative}
+.hero h1{font:300 clamp(48px,5.8vw,88px)/1.0 'Inter Tight';letter-spacing:-.04em;margin:0 0 22px}
+.hero p{font-size:19px;color:var(--ink-2);max-width:44ch;margin:0 0 32px}
+.acts{display:flex;gap:12px;flex-wrap:wrap}
+.stack{position:relative;height:520px}
+.rc{position:absolute;width:340px;padding:22px 24px;border-radius:20px;background:rgba(255,255,255,.72);backdrop-filter:blur(18px) saturate(1.4);border:1px solid rgba(255,255,255,.8);box-shadow:0 2px 6px rgba(11,26,46,.05),0 30px 60px -20px rgba(11,26,46,.35);font-variant-numeric:tabular-nums}
+.rc small{display:block;color:var(--mute);font-size:12px}.rc b{font:400 30px/1.15 'Inter Tight';letter-spacing:-.02em;display:block;margin:4px 0 14px}
+.rc dl{display:grid;grid-template-columns:1fr auto;gap:8px 16px;margin:0;font-size:13px}.rc dt{color:var(--mute)}.rc dd{margin:0;text-align:right}
+.rc .ok{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--up);margin-top:14px}.rc .ok::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--up)}
+.r1{top:10px;left:6%;transform:rotate(-6deg)}.r2{top:120px;left:28%;transform:rotate(3deg);z-index:2}.r3{top:290px;left:2%;transform:rotate(-2deg)}
+.dark{background:var(--navy);color:#eaf0fa;padding:84px max(5vw,16px)}
+.dark h2{font:300 clamp(36px,4vw,56px)/1.05 'Inter Tight';letter-spacing:-.03em;margin:0 0 36px;max-width:18ch}
+.panel{background:#0f2142;border:1px solid #1f3460;border-radius:18px;overflow:hidden}
+.ph{display:flex;gap:6px;padding:12px 16px;border-bottom:1px solid #1f3460;font-size:13px;color:#93a3c2}.ph span{padding:6px 12px;border-radius:999px}.ph span:first-child{background:#1b3263;color:#fff}
+.tr{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr)) 100px;gap:16px;align-items:center;padding:16px 20px;border-bottom:1px solid #1a2d55;font-variant-numeric:tabular-nums;font-size:14px}
+.tr b{font-weight:500;display:block}.tr small{color:#93a3c2}.tr .up{color:#3ad6a0}.tr button{height:34px;border-radius:999px;border:0;background:#7480ff;color:#0a0f2e;font-weight:600}
+.sw{display:flex;gap:10px;margin-top:36px;flex-wrap:wrap}.sw i{width:120px;height:60px;border-radius:10px;display:flex;align-items:flex-end;padding:8px;font:500 11px Inter;font-style:normal;border:1px solid #1f3460}
+@media(max-width:860px){.hero{grid-template-columns:1fr}.stack{height:440px}.top nav{display:none}.tr{grid-template-columns:1fr auto}.tr>:nth-child(n+2):not(:last-child){display:none}}
+</style>
+<header class="top"><span class="mark"><i></i>Halfsec</span><nav><span>Markets</span><span>Real assets</span><span>Credit</span><span>Developers</span></nav><span class="sp"></span><span class="btn">Sign in</span><span class="btn p">Open the app</span></header>
+<section class="hero">
+  <div><h1>Issue, fund and settle real assets in half a second.</h1><p>The launchpad for tokens, credit pools and real-world assets on Tempo. Verified holders, dollar fees, a receipt for every trade.</p><div class="acts"><span class="btn p">Open the app</span><span class="btn">Read the standards</span></div></div>
+  <div class="stack">
+    <div class="rc r1"><small>Credit pool</small><b>Harbor Note 12M</b><dl><dt>Target yield</dt><dd>11.2%</dd><dt>Funded</dt><dd>$642,000</dd><dt>Repaid on time</dt><dd>14 of 14</dd></dl></div>
+    <div class="rc r2"><small>Settlement receipt</small><b>$2,400.00</b><dl><dt>Asset</dt><dd>Kingfisher Receivables</dd><dt>Settled</dt><dd>0.48 s</dd><dt>Fee</dt><dd>$0.02</dd><dt>Block</dt><dd>4,812,079</dd></dl><span class="ok">Verified holder</span></div>
+    <div class="rc r3"><small>Real estate</small><b>Ohio Duplex No. 3</b><dl><dt>Rent share</dt><dd>7.4% yield</dd><dt>Holders</dt><dd>212 verified</dd></dl></div>
+  </div>
+</section>
+<section class="dark">
+  <h2>One market for tokens, credit and real assets.</h2>
+  <div class="panel"><div class="ph"><span>All</span><span>Real assets</span><span>Credit</span><span>Tokens</span></div><div id="rows"></div></div>
+  <div class="sw"><i style="background:#fff;color:#0b1a2e">White</i><i style="background:#0b1a2e">Navy #0b1a2e</i><i style="background:#3341f0">Cobalt #3341f0</i><i style="background:#14c3c9;color:#0b1a2e">Teal #14c3c9</i><i style="background:#ff9b66;color:#0b1a2e">Apricot #ff9b66</i></div>
+  <p style="color:#93a3c2;font-size:13px;margin:16px 0 0">Sample figures for this concept board.</p>
+</section>
+<script>
+{
+const r=[['Kingfisher Receivables','Invoices · 60 days','$1.00','9.8% APY','82% funded'],['Harbor Credit Note','Private credit · 12 mo','$1.02','11.2% APY','64% funded'],['Ohio Duplex No. 3','Real estate · rent share','$24.10','7.4% yield','Open'],['HALF Hound','Token · bonding curve','$0.00041','+18.2%','91% to DEX']];
+document.getElementById('rows').innerHTML=r.map(x=>'<div class="tr"><div><b>'+x[0]+'</b><small>'+x[1]+'</small></div><span>'+x[2]+'</span><span class="up">'+x[3]+'</span><span>'+x[4]+'</span><button>Trade</button></div>').join('');
+}
+</script>
+</body>
+</html>
