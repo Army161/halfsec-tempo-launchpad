@@ -18,25 +18,14 @@ through words, pictures, artifacts and pacing.
 
 ## The decision
 
-Three directions are built as real screens ([concepts.md](concepts.md)). **Recommended: A, Split second**: a
-split-seconds chronograph as the governing idea, with a generated guilloché dial for every market, Night and Enamel
-tones, Instrument Serif with Geist, blued steel with a ruby split hand.
+Three directions were built as real screens ([concepts.md](concepts.md)). **Army chose C, Signal** (Dec 20, 2026):
+product-first trading at night, a live block ring as the brand's picture and every market's signature, one
+periwinkle accent. The system is in [DESIGN.md](DESIGN.md); the work order in [BUILD.md](BUILD.md).
 
-## The system in brief (for A)
+## The system in brief
 
-| Area | Decision | Detail |
-|---|---|---|
-| Tones | Night `#0a0f1a` and Enamel `#f3f1ea` on shared roles | [themes.md](themes.md) |
-| Color | Blued steel accent, ruby jewel, verdigris up; measured AA | [colors.md](colors.md) |
-| Type | Instrument Serif display, Geist UI, Geist Mono figures | [typography.md](typography.md) |
-| Identity | Split dial mark, "Settled in a split second", watchmaker vocabulary, not-affiliated line | [branding.md](branding.md) |
-| Art | Generated dials, hands, block ring; optional photo plates with your OK | [art.md](art.md) |
-| Graphics | Dials, receipts, certificates, charts, repayment jewels | [graphics.md](graphics.md) |
-| Motion | Split hand every 0.5 s, silk easing, compositor only | [motion.md](motion.md) |
-| Copy | Plain, numeric, risks beside actions | [voice-and-copy.md](voice-and-copy.md) |
-| Structure | Pulse, Real assets, Credit, Launch, Portfolio, Agents, Standards | [information-architecture.md](information-architecture.md) |
-| Components | Dial, market row, receipt, certificate, trade box, pool card, KYC gate | [components.md](components.md) |
-| Access | AA, 44 px targets, no color-only signals, reduced motion | [accessibility.md](accessibility.md) |
+See [DESIGN.md](DESIGN.md): black canvas `#050608`, periwinkle `#8b9cff`, mint and rose for up and down, Geist and
+Geist Mono, block and signature rings, receipts and certificates, one dark theme.
 
 ## How it gets built
 
@@ -53,6 +42,4 @@ Tooling and method: [tools-used.md](tools-used.md), [connectors-used.md](connect
 
 ## Open items
 
-- Concept choice (A recommended).
-- Photographic plates: generate with your image credits, or stay with generated art only.
 - Mobbin: connect its MCP or sign in if you want flow research ([mobbin.md](mobbin.md)).

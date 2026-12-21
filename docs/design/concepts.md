@@ -1,5 +1,8 @@
 # Concept directions
 
+**Decision (Dec 20, 2026): C, Signal.** A was the recommendation; Army picked Signal. The system is in
+[DESIGN.md](DESIGN.md).
+
 Three directions, each built as a real screen in [concepts/](concepts/) and captured in
 [screenshots/](screenshots/). Pick one; DESIGN.md is written for the winner.
 

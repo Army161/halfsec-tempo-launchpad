@@ -3,6 +3,8 @@ import { ACTIVE, QUICK_BUYS, FEE_SHARES, TRADE_FEE_BPS } from './config.js';
 import { createPreviewSource } from './sim.js';
 import { CURVE_SUPPLY } from './curve.js';
 import { AI_MODELS, squareImage, uploadLogo, generateLogo, sampleArt } from './logo.js';
+import { blockRing, signature } from './ring.js';
+import { renderAssets, renderAsset, renderCredit, renderPool, portfolioSection } from './rwa.js';
 import { prefs, save, CATEGORIES, SORTS, RANGE_FILTERS, TOGGLE_FILTERS, metrics, passes, sorter, isWatched, toggleWatch, activeFilterCount, savePreset, applyPreset, deletePreset, resetFilters } from './board.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -26,9 +28,11 @@ const progress = (c) => Math.min(100, (Number(c.curve.tokensSold) / Number(CURVE
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function avatar(c, cls = '') {
-  if (c.logoURI && (/^https:\/\//i.test(c.logoURI) || /^data:image\/(png|jpeg|webp|gif);base64,[a-z0-9+/=]+$/i.test(c.logoURI))) return `<img class="avatar ${cls}" src="${esc(c.logoURI)}" alt="" width="52" height="52" loading="lazy">`;
-  const h = c.hue ?? 72;
-  return `<span class="avatar ${cls}" aria-hidden="true" style="background:linear-gradient(135deg,hsl(${h} 58% 56%),hsl(${(h + 32) % 360} 62% 34%))">${esc(c.symbol.slice(0, 2))}</span>`;
+  const size = cls === 'lg' ? 64 : cls === 'sm' ? 28 : 48;
+  const inner = c.logoURI && (/^https:\/\//i.test(c.logoURI) || /^data:image\/(png|jpeg|webp|gif);base64,[a-z0-9+/=]+$/i.test(c.logoURI))
+    ? `<img class="avatar ${cls}" src="${esc(c.logoURI)}" alt="" width="${size}" height="${size}" loading="lazy">`
+    : `<span class="avatar ${cls}" aria-hidden="true" style="--h:${c.hue ?? 230}">${esc(c.symbol.slice(0, 2))}</span>`;
+  return `<span class="sigwrap s${size}">${signature(c.address, size)}${inner}</span>`;
 }
 
 function toast(msg, bad = false) {
@@ -63,20 +67,28 @@ async function connect() {
 }
 function renderWallet() {
   const w = store.wallet;
-  $('#wallet-btn').textContent = w ? short(w.address) : 'Connect Wallet';
+  $('#wallet-btn').textContent = w ? short(w.address) : 'Connect wallet';
 }
+
+const rwaCtx = { wallet: () => store.wallet, connect: () => connect(), toast: (m, b) => toast(m, b), block: () => store.block?.number || 0 };
 
 // ── Router ──
 let view = { name: '', token: null };
 function route() {
   const h = location.hash.replace(/^#\/?/, '');
   const [name, arg] = h.split('/');
-  document.querySelectorAll('[data-nav]').forEach((a) => a.toggleAttribute('aria-current', a.dataset.nav === (name || 'home')));
+  const navKey = { '': 'home', t: 'home', asset: 'assets', pool: 'credit' }[name] ?? name;
+  document.querySelectorAll('[data-nav]').forEach((a) => a.toggleAttribute('aria-current', a.dataset.nav === navKey));
+  window.scrollTo(0, 0);
   document.querySelectorAll('[data-nav][aria-current]').forEach((a) => a.setAttribute('aria-current', 'page'));
   if (name === 't' && arg) return renderToken(arg);
   if (name === 'create') return renderCreate();
   if (name === 'me') return renderMe();
   if (name === 'agents') return renderAgents();
+  if (name === 'assets') { view = { name: 'assets', token: null }; return renderAssets($('#main'), rwaCtx); }
+  if (name === 'asset' && arg) { view = { name: 'asset', token: null }; return renderAsset($('#main'), rwaCtx, arg); }
+  if (name === 'credit') { view = { name: 'credit', token: null }; return renderCredit($('#main'), rwaCtx); }
+  if (name === 'pool' && arg) { view = { name: 'pool', token: null }; return renderPool($('#main'), rwaCtx, arg); }
   return renderHome();
 }
 
@@ -95,12 +107,16 @@ function onEvents(evts) {
 }
 
 let lastBeat = 0;
+let heroRing = null;
+const miniRing = document.getElementById('mini-ring') ? blockRing(document.getElementById('mini-ring'), { ticks: 40, trail: 10, long: 5 }) : null;
 function beat() {
   const dot = $('#pulse-dot');
   $('#block-num').textContent = '#' + store.block.number.toLocaleString('en-US');
   if (reduced || Date.now() - lastBeat < 400) return;
   lastBeat = Date.now();
   dot.classList.remove('beat'); void dot.offsetWidth; dot.classList.add('beat');
+  miniRing?.advance();
+  if (view.name === 'home') heroRing?.advance();
 }
 
 const tapeItems = [];
@@ -123,20 +139,20 @@ function renderHome() {
   document.title = 'HALFSEC: memecoin launchpad on Tempo';
   $('#main').innerHTML = `
     <section class="hero" aria-labelledby="hero-h">
-      <div class="hero-copy" data-enter>
-        <div>
-          <div class="kicker">Built on Tempo</div>
-          <h1 id="hero-h">Launch a market.<br><em>Settled in half a second.</em></h1>
-          <p>Create a token for $1 and trade it on a bonding curve with one-second candles. Every fee is in dollars, with no gas token to buy.</p>
-        </div>
+      <canvas class="ring" id="hero-ring" aria-hidden="true"></canvas>
+      <div class="hero-copy">
+        <h1 id="hero-h">Every half second,<br><span>a new market clears.</span></h1>
+        <p>Tokens, real assets and credit on one live board. Built for people and their agents, settled on Tempo with every fee in dollars.</p>
         <div class="hero-actions">
-          <a class="btn btn-brand" href="#/create">Launch a Coin</a>
-          <a class="btn" href="#board">Scan the Pulse</a>
+          <a class="btn btn-primary" href="#board">Open the Pulse</a>
+          <a class="btn" href="#/assets">Real assets</a>
+          <a class="btn" href="#/create">Launch a coin</a>
         </div>
-        <div class="hero-stats" id="hero-stats"></div>
       </div>
-      <div id="koth"></div>
+      <div class="hero-app" id="koth"></div>
+      <div class="hero-stats" id="hero-stats"></div>
     </section>
+    <div class="board-head"><h2 class="sec">The Pulse</h2><span class="muted">Every coin on HALFSEC, live.</span></div>
     <div class="cats" role="toolbar" aria-label="Categories">
       ${CATEGORIES.map((k) => `<button class="chip" data-cat="${k.id}" aria-pressed="${prefs.category === k.id}">${k.label}</button>`).join('')}
     </div>
@@ -160,8 +176,8 @@ function renderHome() {
         <span class="spacer"></span>
         <label class="visually-hidden" for="preset-name">Preset name</label>
         <input class="input preset-name" id="preset-name" maxlength="24" placeholder="Name this filter set…" autocomplete="off">
-        <button class="btn btn-sm" id="preset-save">Save Preset</button>
-        <button class="btn btn-sm" id="adv-reset">Reset All</button>
+        <button class="btn btn-sm" id="preset-save">Save preset</button>
+        <button class="btn btn-sm" id="adv-reset">Reset all</button>
       </div>
     </section>
     <section class="adv panel" id="disp" hidden aria-label="Display options">
@@ -176,6 +192,8 @@ function renderHome() {
     </section>
     <section class="board ${prefs.density === 'compact' ? 'compact' : ''}" id="board" aria-label="Coin board"></section>`;
   bindHomeControls();
+  heroRing?.stop();
+  heroRing = blockRing($('#hero-ring'));
   renderBoard();
 }
 
@@ -245,22 +263,32 @@ function renderBoard() {
   // King of the hill: highest progress still on the curve (ignores filters, like pump.fun)
   const king = store.tokens().filter((c) => !c.curve.graduated).sort((a, b) => progress(b) - progress(a))[0];
   $('#koth').innerHTML = king ? `
-    <a class="koth" href="#/t/${king.address}" aria-label="King of the hill: ${esc(king.name)}">
-      <span class="crown">King of the hill</span>
-      <div class="koth-top">${avatar(king, 'lg')}<div><h2>${esc(king.name)}</h2><span class="muted">$${esc(king.symbol)} · by ${short(king.creator)}</span></div></div>
-      <div class="hero-stats">
-        <div><div class="stat-label">Market cap</div><div class="stat-value">${fmtUsd(mcap(king), 0)}</div></div>
-        <div><div class="stat-label">5m</div><div class="stat-value">${pct(store.change(king.address, 300))}</div></div>
-        <div><div class="stat-label">Holders</div><div class="stat-value">${store.holdersOf(king.address).size}</div></div>
+    <div class="app-frame">
+      <div class="app-main">
+        <span class="crown">Leading the curve</span>
+        <div class="koth-top">${avatar(king, 'lg')}<div><h2><a class="card-link" href="#/t/${king.address}">${esc(king.name)}</a></h2><span class="muted"><span translate="no">$${esc(king.symbol)}</span> · by ${short(king.creator)}</span></div></div>
+        <div class="kstats">
+          <div><span class="stat-label">Market cap</span><span class="stat-value num">${fmtUsd(mcap(king), 0)}</span></div>
+          <div><span class="stat-label">5 minutes</span><span class="stat-value">${pct(store.change(king.address, 300))}</span></div>
+          <div><span class="stat-label">Holders</span><span class="stat-value num">${store.holdersOf(king.address).size}</span></div>
+        </div>
+        <div><span class="stat-label">Bonding curve ${progress(king).toFixed(1)}%</span><div class="bar"><i style="width:${progress(king)}%"></i></div></div>
       </div>
-      <div><div class="stat-label">Bonding curve ${progress(king).toFixed(1)}%</div><div class="bar"><i style="width:${progress(king)}%"></i></div></div>
-    </a>` : '<div class="koth"><span class="crown">King of the hill</span><h2>The throne is empty</h2><p class="muted">Launch the first coin and take it.</p></div>';
+      <div class="app-side">
+        <span class="stat-label">Quick buy</span>
+        <div class="qgrid">${QUICK_BUYS.slice(0, 4).map((v) => `<button class="btn btn-sm" data-quick-amt="${v}" data-quick="${king.address}">$${v}</button>`).join('')}</div>
+        <div class="quote"><div><span>Fee</span><span class="num">${TRADE_FEE_BPS / 100}%</span></div><div><span>Settles in</span><span class="num">~0.5 s</span></div></div>
+        <a class="btn btn-acc big-btn" href="#/t/${king.address}">Trade ${esc(king.symbol)}</a>
+      </div>
+    </div>` : '<div class="app-frame empty-frame"><div class="app-main"><span class="crown">Leading the curve</span><h2>No coin yet</h2><p class="muted">Launch the first one.</p><a class="btn btn-acc" href="#/create">Launch a coin</a></div></div>';
+  $('#koth').querySelectorAll('[data-quick-amt]').forEach((b) => b.addEventListener('click', () => doBuy(b.dataset.quick, usdUnits(Number(b.dataset.quickAmt)))));
 
   const vol = store.tokens().reduce((a, c) => a + toUsd(c.volume), 0);
   $('#hero-stats').innerHTML = `
     <div><div class="stat-label">Coins launched</div><div class="stat-value">${store.tokens().length}</div></div>
     <div><div class="stat-label">Volume</div><div class="stat-value">${fmtUsd(vol, 0)}</div></div>
-    <div><div class="stat-label">Settles in</div><div class="stat-value">~0.5s</div></div>`;
+    <div><div class="stat-label">Settles in</div><div class="stat-value num">~0.5 s</div></div>
+    <div><div class="stat-label">Fees</div><div class="stat-value">In dollars</div></div>`;
 }
 
 const catLabel = (id) => CATEGORIES.find((k) => k.id === id)?.label || '';
@@ -370,7 +398,7 @@ function renderToken(address) {
         </section>
         <section class="panel panel-pad" aria-label="Share">
           <div class="stat-label">KOLs: share your link and earn 10% of the fee on every trade it brings</div>
-          <div class="links" style="margin-top:8px"><button class="btn btn-sm" id="share">Copy My Referral Link</button></div>
+          <div class="links" style="margin-top:8px"><button class="btn btn-sm" id="share">Copy my referral link</button></div>
           ${ref ? `<p class="hint">Referred by ${short(ref)}</p>` : ''}
         </section>
       </aside>
@@ -551,9 +579,9 @@ async function renderStake(c) {
       <div><span class="muted">Your share of holder rewards</span><span class="num">${info.total > 0n ? ((Number(info.staked) / Number(info.total)) * 100).toFixed(2) : '0.00'}%</span></div>
     </div>
     <div class="links" style="margin-top:8px">
-      <button class="btn btn-sm" id="stake-all" ${bag > 0n ? '' : 'disabled'}>Stake All</button>
-      <button class="btn btn-sm" id="unstake-all" ${info.staked > 0n ? '' : 'disabled'}>Unstake All</button>
-      <button class="btn btn-sm" id="harvest" ${info.pending > 0n ? '' : 'disabled'}>Collect Rewards</button>
+      <button class="btn btn-sm" id="stake-all" ${bag > 0n ? '' : 'disabled'}>Stake all</button>
+      <button class="btn btn-sm" id="unstake-all" ${info.staked > 0n ? '' : 'disabled'}>Unstake all</button>
+      <button class="btn btn-sm" id="harvest" ${info.pending > 0n ? '' : 'disabled'}>Collect rewards</button>
     </div>
     <p class="hint" style="margin:8px 0 0">Staked coins stay yours and can be unstaked any time. Collected rewards join your fees on the Portfolio page.</p>`;
   const act = (id, fn, msg) => $(id).addEventListener('click', async () => { try { await fn(); toast(msg); renderStake(c); } catch (e) { toast(e.shortMessage || e.reason || e.message, true); } });
@@ -650,7 +678,7 @@ function renderCreate() {
             <textarea class="input" id="f-prompt" maxlength="300" placeholder="A grinning shiba in a racing helmet, neon green background…"></textarea></div>
           <div class="ai-row">
             <div class="seg ai-seg" role="group" aria-label="AI image maker">${AI_MODELS.map((m, i) => `<button type="button" data-model="${m.id}" aria-pressed="${i === 0}">${m.label}</button>`).join('')}</div>
-            <button class="btn btn-brand" type="button" id="logo-gen">Make Image</button>
+            <button class="btn btn-acc" type="button" id="logo-gen">Make image</button>
           </div>
           <p class="hint" id="logo-status" role="status">${ACTIVE.launchpad ? 'Each AI image takes a few seconds.' : 'Preview: the AI button draws sample art here. On the live site it calls ChatGPT or Grok.'}</p>
           <div class="field"><label for="f-logo">Or paste an image link (https)</label><input class="input" id="f-logo" name="logoURI" type="url" maxlength="256" inputmode="url" placeholder="https://yoursite.com/coin.png…"></div>
@@ -666,7 +694,7 @@ function renderCreate() {
           <span class="hint">Lands in the same transaction as the launch, so you buy first at the starting price.</span></div>
         <div class="err" id="create-err" role="alert"></div>
         ${feeSplitHtml()}
-        <button class="btn btn-brand big-btn" type="submit">${store.wallet ? 'Launch Coin' : 'Connect Wallet to Launch'}</button>
+        <button class="btn btn-acc big-btn" type="submit">${store.wallet ? 'Launch coin' : 'Connect wallet to launch'}</button>
       </form>
       <aside class="panel" aria-label="Preview of your coin">
         <div class="col-head"><h2>Preview</h2></div>
@@ -745,7 +773,7 @@ function renderCreate() {
       const addr = await source.launch({ name: d.name.trim(), symbol: sym, logoURI: logoNow(), description: d.description || '', website: d.website || '', twitter: d.twitter || '', telegram: d.telegram || '', devBuyUsd: usdUnits(d.devBuy || 0), devBuyMinTokens: 0n });
       toast(`$${sym} is live`);
       location.hash = '#/t/' + addr;
-    } catch (e2) { err.textContent = e2.shortMessage || e2.reason || e2.message; btn.disabled = false; btn.textContent = 'Launch Coin'; }
+    } catch (e2) { err.textContent = e2.shortMessage || e2.reason || e2.message; btn.disabled = false; btn.textContent = 'Launch coin'; }
   });
 }
 
@@ -755,7 +783,7 @@ async function renderMe() {
   document.title = 'Portfolio | HALFSEC';
   const w = store.wallet;
   if (!w) {
-    $('#main').innerHTML = `<h1 class="page">Your portfolio</h1><p class="sub">Connect a wallet to see your coins, your launches and the fees you've earned.</p><button class="btn btn-brand" id="me-connect">Connect Wallet</button>`;
+    $('#main').innerHTML = `<h1 class="page">Your portfolio</h1><p class="sub">Connect a wallet to see your coins, your launches and the fees you've earned.</p><button class="btn btn-acc" id="me-connect">Connect wallet</button>`;
     $('#me-connect').addEventListener('click', connect);
     return;
   }
@@ -774,13 +802,14 @@ async function renderMe() {
     </div>
     <p class="hint" style="margin:-6px 0 16px">Fees to claim adds up your trade cashback, your creator share, your KOL and agent shares, and holder rewards you've collected.</p>
     <div class="hero-actions" style="margin-bottom:16px">
-      <button class="btn btn-brand" id="claim" ${fees > 0n ? '' : 'disabled'}>Claim Fees</button>
-      ${ACTIVE.faucetRpc || w.preview ? '<button class="btn" id="fund">Get Test USD</button>' : ''}
+      <button class="btn btn-acc" id="claim" ${fees > 0n ? '' : 'disabled'}>Claim fees</button>
+      ${ACTIVE.faucetRpc || w.preview ? '<button class="btn" id="fund">Get test USD</button>' : ''}
     </div>
-    <div class="board" style="grid-template-columns:1fr 1fr">
+    <div class="board two">
       <div class="col"><div class="col-head"><h2>Coins you hold</h2></div><div class="col-list">${bags.map(({ c, bal }) => `<div class="card">${avatar(c)}<div class="card-main"><div class="card-title"><a class="card-link" href="#/t/${c.address}"><b>${esc(c.name)}</b></a><span translate="no">$${esc(c.symbol)}</span></div><div class="card-meta"><span class="num">${fmtTok(bal)} coins</span><span class="num">≈ ${fmtUsd((toUsd(bal) * mcap(c)) / 1e9)}</span></div></div><div class="card-side">${pct(store.change(c.address, 300))}</div></div>`).join('') || '<div class="empty">No coins yet.</div>'}</div></div>
       <div class="col"><div class="col-head"><h2>Coins you launched</h2></div><div class="col-list">${mine.map(card).join('') || '<div class="empty">You haven\'t launched a coin yet.</div>'}</div></div>
-    </div>`;
+    </div>
+    ${portfolioSection()}`;
   $('#claim').addEventListener('click', async () => { try { await source.claim(); toast('Fees claimed'); renderMe(); } catch (e) { toast(e.shortMessage || e.message, true); } });
   $('#fund')?.addEventListener('click', async () => { try { await source.fund(); toast('Test USD requested'); setTimeout(renderMe, 2500); } catch (e) { toast(e.shortMessage || e.message, true); } });
 }
@@ -805,7 +834,7 @@ function renderAgents() {
       <h2 id="mcp-h" style="margin:0 0 8px;font:600 16px/1.2 var(--font-display)">MCP config</h2>
       <pre class="addr" style="white-space:pre-wrap;margin:0 0 12px;background:var(--surface-2);padding:12px;border-radius:var(--r-2)" translate="no">${esc(cfg)}</pre>
       <p class="hint" style="margin:0 0 12px">No local install? Point your agent at the remote MCP endpoint <span class="addr" translate="no">POST /api/mcp</span> or the REST API at <span class="addr" translate="no">/api/v1</span>. Agents pay the launch fee, buys and network fees in pathUSD.</p>
-      <div class="links"><button class="btn btn-sm" id="copy-cfg">Copy Config</button><a class="btn btn-sm" href="llms.txt">Read llms.txt</a></div>
+      <div class="links"><button class="btn btn-sm" id="copy-cfg">Copy config</button><a class="btn btn-sm" href="llms.txt">Read llms.txt</a></div>
     </section>
     <section class="panel panel-pad" style="margin-top:16px">${feeSplitHtml()}<p class="hint" style="margin:8px 0 0">Agents pass their own payout address as <span class="addr" translate="no">agent</span> on halfsec_build_trade and halfsec_build_launch.</p></section>`;
   $('#copy-cfg').addEventListener('click', () => navigator.clipboard.writeText(cfg).then(() => toast('Config copied'), () => toast('Copy failed. Select the config and copy it.', true)));

@@ -4,8 +4,8 @@ The working folder for the HALFSEC redesign. Everything that shapes how HALFSEC 
 and it all feeds three top-level files in this order:
 
 1. [PLAN.md](PLAN.md): the whole program in one place, with every decision and where it came from.
-2. DESIGN.md: the system itself (written once a concept is chosen).
-3. BUILD.md: the order of work, files touched and the checks that prove it (written after DESIGN.md).
+2. [DESIGN.md](DESIGN.md): the Signal system.
+3. [BUILD.md](BUILD.md): the order of work, files touched and the checks that prove it.
 
 | Area | File |
 |---|---|
