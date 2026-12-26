@@ -27,18 +27,12 @@
       <a href="#/" data-nav="home">Pulse</a>
       <a href="#/assets" data-nav="assets">Real assets</a>
       <a href="#/credit" data-nav="credit">Credit</a>
-      <a href="#/create" data-nav="create">Launch</a>
-      <a href="#/me" data-nav="me">Portfolio</a>
       <a href="#/agents" data-nav="agents">Agents</a>
     </nav>
     <span class="spacer"></span>
-    <div class="search">
-      <label for="search" class="visually-hidden">Search coins</label>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="search" type="search" placeholder="Search name, ticker or address…" autocomplete="off" spellcheck="false">
-    </div>
-    <div class="pulse" title="Latest Tempo block"><canvas id="mini-ring" class="mini-ring" aria-hidden="true"></canvas><span class="pulse-dot" id="pulse-dot" aria-hidden="true"></span><span class="pulse-text">Block</span> <span class="num" id="block-num" aria-live="off">…</span></div>
-    <button class="btn" id="wallet-btn">Connect wallet</button>
+    <div class="blk" title="Latest Tempo block"><span class="pulse-dot" id="pulse-dot" aria-hidden="true"></span>Block <span id="block-num" aria-live="off">…</span></div>
+    <button class="btn" id="wallet-btn">Sign in</button>
+    <a class="btn btn-primary" href="#/create">Launch</a>
   </header>
   <div class="tape" aria-label="Live trades">
     <div class="tape-track" id="tape-track"><span class="tape-item muted">Waiting for the first trade…</span></div>

@@ -67,7 +67,7 @@ async function connect() {
 }
 function renderWallet() {
   const w = store.wallet;
-  $('#wallet-btn').textContent = w ? short(w.address) : 'Connect wallet';
+  $('#wallet-btn').textContent = w ? short(w.address) : 'Sign in';
 }
 
 const rwaCtx = { wallet: () => store.wallet, connect: () => connect(), toast: (m, b) => toast(m, b), block: () => store.block?.number || 0 };
@@ -80,6 +80,7 @@ function route() {
   const navKey = { '': 'home', t: 'home', asset: 'assets', pool: 'credit' }[name] ?? name;
   document.querySelectorAll('[data-nav]').forEach((a) => a.toggleAttribute('aria-current', a.dataset.nav === navKey));
   window.scrollTo(0, 0);
+  document.body.classList.toggle('is-home', navKey === 'home' && name !== 't');
   document.querySelectorAll('[data-nav][aria-current]').forEach((a) => a.setAttribute('aria-current', 'page'));
   if (name === 't' && arg) return renderToken(arg);
   if (name === 'create') return renderCreate();
@@ -111,7 +112,7 @@ let heroRing = null;
 const miniRing = document.getElementById('mini-ring') ? blockRing(document.getElementById('mini-ring'), { ticks: 40, trail: 10, long: 5 }) : null;
 function beat() {
   const dot = $('#pulse-dot');
-  $('#block-num').textContent = '#' + store.block.number.toLocaleString('en-US');
+  $('#block-num').textContent = store.block.number.toLocaleString('en-US');
   if (reduced || Date.now() - lastBeat < 400) return;
   lastBeat = Date.now();
   dot.classList.remove('beat'); void dot.offsetWidth; dot.classList.add('beat');
@@ -142,17 +143,32 @@ function renderHome() {
       <canvas class="ring" id="hero-ring" aria-hidden="true"></canvas>
       <div class="hero-copy">
         <h1 id="hero-h">Every half second,<br><span>a new market clears.</span></h1>
-        <p>Tokens, real assets and credit on one live board. Built for people and their agents, settled on Tempo with every fee in dollars.</p>
+        <p>Tokens, credit pools and real assets on one live board. Built for people and their agents, settled on Tempo.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#board">Open the Pulse</a>
-          <a class="btn" href="#/assets">Real assets</a>
-          <a class="btn" href="#/create">Launch a coin</a>
+          <a class="btn btn-primary" href="#board">Open the board</a>
+          <a class="btn" href="#/agents">Connect an agent</a>
         </div>
       </div>
-      <div class="hero-app" id="koth"></div>
-      <div class="hero-stats" id="hero-stats"></div>
+      <div class="tframe">
+        <div class="tframe-main">
+          <h3><a class="card-link" href="#/asset/kfr">Kingfisher Receivables</a></h3>
+          <small>Invoices · 60 days · 9.8% APY · sample data</small>
+          <div class="tchart" aria-hidden="true">${Array.from({ length: 48 }, (_, i) => { const h = 30 + Math.round(50 * Math.abs(Math.sin(i * 0.37)) + i * 1.1); return `<i class="${i % 7 === 3 ? 'd' : ''}" style="height:${Math.min(100, h)}%"></i>`; }).join('')}</div>
+        </div>
+        <div class="tframe-side">
+          <small>Trade</small>
+          <div class="tseg" role="group" aria-label="Buy or sell"><button type="button" data-side="buy" aria-pressed="true">Buy</button><button type="button" data-side="sell" aria-pressed="false">Sell</button></div>
+          <label class="visually-hidden" for="t-amt">Amount in USD</label>
+          <div class="tinp"><input id="t-amt" class="num" inputmode="decimal" value="2,400" autocomplete="off"><span>USD</span></div>
+          <div class="tq" id="t-quote"></div>
+          <button class="tgo" id="t-go">Buy KFR</button>
+        </div>
+      </div>
+      <p class="hero-note" id="hero-note" hidden><span class="badge warn">Test</span> Coins and trades on this screen are simulated. Nothing is on-chain and the money is fake.</p>
     </section>
-    <div class="board-head"><h2 class="sec">The Pulse</h2><span class="muted">Every coin on HALFSEC, live.</span></div>
+    <div class="board-head"><h2 class="sec">The Pulse</h2><span class="muted">Every coin on HALFSEC, live.</span><span class="spacer"></span>
+      <div class="search"><label for="search" class="visually-hidden">Search coins</label><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="search" type="search" placeholder="Search name, ticker or address…" autocomplete="off" spellcheck="false"></div>
+    </div>
     <div class="cats" role="toolbar" aria-label="Categories">
       ${CATEGORIES.map((k) => `<button class="chip" data-cat="${k.id}" aria-pressed="${prefs.category === k.id}">${k.label}</button>`).join('')}
     </div>
@@ -192,9 +208,38 @@ function renderHome() {
     </section>
     <section class="board ${prefs.density === 'compact' ? 'compact' : ''}" id="board" aria-label="Coin board"></section>`;
   bindHomeControls();
+  bindHeroTrade();
   heroRing?.stop();
   heroRing = blockRing($('#hero-ring'));
   renderBoard();
+}
+
+// Hero trade panel (concept C): Kingfisher Receivables at its fixed price
+function bindHeroTrade() {
+  const KFR_PRICE = 1.0;
+  let side = 'buy';
+  const amt = $('#t-amt'), go = $('#t-go'), q = $('#t-quote');
+  if (!ACTIVE.launchpad) $('#hero-note').hidden = false;
+  const val = () => Number(String(amt.value).replace(/[^0-9.]/g, '')) || 0;
+  const quote = () => {
+    const v = val(), fee = v ? Math.max(0.02, v * 0.002) : 0;
+    const out = side === 'buy' ? `${Math.max(0, (v - fee) / KFR_PRICE).toLocaleString('en-US', { maximumFractionDigits: 1 })} KFR` : `${fmtUsd(Math.max(0, v - fee))}`;
+    q.innerHTML = `<div><span>${side === 'buy' ? 'You receive' : 'You get'}</span><span>${out}</span></div><div><span>Fee</span><span>${fmtUsd(fee)}</span></div><div><span>Settles in</span><span>~0.5 s</span></div>`;
+    go.textContent = side === 'buy' ? 'Buy KFR' : 'Sell KFR';
+  };
+  $('#main').querySelectorAll('[data-side]').forEach((b) => b.addEventListener('click', () => {
+    side = b.dataset.side;
+    $('#main').querySelectorAll('[data-side]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    quote();
+  }));
+  amt.addEventListener('input', quote);
+  amt.addEventListener('blur', () => { const v = val(); amt.value = v ? v.toLocaleString('en-US') : ''; });
+  go.addEventListener('click', () => {
+    if (side === 'sell') { location.hash = '#/me'; toast('Your real-asset positions are in your portfolio.'); return; }
+    try { sessionStorage.setItem('halfsec.prefill', JSON.stringify({ id: 'kfr', amt: val() })); } catch {}
+    location.hash = '#/asset/kfr';
+  });
+  quote();
 }
 
 function presetChips() {
@@ -204,6 +249,7 @@ function presetChips() {
 }
 
 function bindHomeControls() {
+  $('#search')?.addEventListener('input', () => renderBoard());
   const main = $('#main');
   const rerender = () => { save(); renderHome(); };
   main.querySelectorAll('[data-cat]').forEach((b) => b.addEventListener('click', () => { prefs.category = b.dataset.cat; rerender(); }));
@@ -236,7 +282,7 @@ function renderBoard() {
   if (prefs.view === 'watch') rows = rows.filter(({ c }) => isWatched(c.address));
   if (prefs.view === 'mine') rows = rows.filter(({ c }) => me && (c.creator.toLowerCase() === me || store.holdersOf(c.address).has(me)));
   if (prefs.category !== 'all') rows = rows.filter(({ m }) => m.category === prefs.category);
-  const q = $('#search').value.trim().toLowerCase();
+  const q = ($('#search')?.value || '').trim().toLowerCase();
   if (q) rows = rows.filter(({ c }) => c.name.toLowerCase().includes(q) || c.symbol.toLowerCase().includes(q) || c.address.toLowerCase() === q);
   rows = rows.filter(({ m }) => passes(m));
 
@@ -260,35 +306,6 @@ function renderBoard() {
   $('#board').querySelectorAll('[data-quick]').forEach((b) => b.addEventListener('click', () => doBuy(b.dataset.quick, usdUnits(prefs.quickBuy))));
   $('#board').querySelectorAll('[data-watch]').forEach((b) => b.addEventListener('click', () => { const on = toggleWatch(b.dataset.watch); b.setAttribute('aria-pressed', String(on)); toast(on ? 'Added to your watchlist' : 'Removed from your watchlist'); if (prefs.view === 'watch') renderBoard(); }));
 
-  // King of the hill: highest progress still on the curve (ignores filters, like pump.fun)
-  const king = store.tokens().filter((c) => !c.curve.graduated).sort((a, b) => progress(b) - progress(a))[0];
-  $('#koth').innerHTML = king ? `
-    <div class="app-frame">
-      <div class="app-main">
-        <span class="crown">Leading the curve</span>
-        <div class="koth-top">${avatar(king, 'lg')}<div><h2><a class="card-link" href="#/t/${king.address}">${esc(king.name)}</a></h2><span class="muted"><span translate="no">$${esc(king.symbol)}</span> · by ${short(king.creator)}</span></div></div>
-        <div class="kstats">
-          <div><span class="stat-label">Market cap</span><span class="stat-value num">${fmtUsd(mcap(king), 0)}</span></div>
-          <div><span class="stat-label">5 minutes</span><span class="stat-value">${pct(store.change(king.address, 300))}</span></div>
-          <div><span class="stat-label">Holders</span><span class="stat-value num">${store.holdersOf(king.address).size}</span></div>
-        </div>
-        <div><span class="stat-label">Bonding curve ${progress(king).toFixed(1)}%</span><div class="bar"><i style="width:${progress(king)}%"></i></div></div>
-      </div>
-      <div class="app-side">
-        <span class="stat-label">Quick buy</span>
-        <div class="qgrid">${QUICK_BUYS.slice(0, 4).map((v) => `<button class="btn btn-sm" data-quick-amt="${v}" data-quick="${king.address}">$${v}</button>`).join('')}</div>
-        <div class="quote"><div><span>Fee</span><span class="num">${TRADE_FEE_BPS / 100}%</span></div><div><span>Settles in</span><span class="num">~0.5 s</span></div></div>
-        <a class="btn btn-acc big-btn" href="#/t/${king.address}">Trade ${esc(king.symbol)}</a>
-      </div>
-    </div>` : '<div class="app-frame empty-frame"><div class="app-main"><span class="crown">Leading the curve</span><h2>No coin yet</h2><p class="muted">Launch the first one.</p><a class="btn btn-acc" href="#/create">Launch a coin</a></div></div>';
-  $('#koth').querySelectorAll('[data-quick-amt]').forEach((b) => b.addEventListener('click', () => doBuy(b.dataset.quick, usdUnits(Number(b.dataset.quickAmt)))));
-
-  const vol = store.tokens().reduce((a, c) => a + toUsd(c.volume), 0);
-  $('#hero-stats').innerHTML = `
-    <div><div class="stat-label">Coins launched</div><div class="stat-value">${store.tokens().length}</div></div>
-    <div><div class="stat-label">Volume</div><div class="stat-value">${fmtUsd(vol, 0)}</div></div>
-    <div><div class="stat-label">Settles in</div><div class="stat-value num">~0.5 s</div></div>
-    <div><div class="stat-label">Fees</div><div class="stat-value">In dollars</div></div>`;
 }
 
 const catLabel = (id) => CATEGORIES.find((k) => k.id === id)?.label || '';
@@ -841,8 +858,7 @@ function renderAgents() {
 }
 
 // ── Shell wiring ──
-$('#wallet-btn').addEventListener('click', connect);
-$('#search').addEventListener('input', () => { if (view.name !== 'home') location.hash = '#/'; else renderBoard(); });
+$('#wallet-btn').addEventListener('click', () => (store.wallet ? (location.hash = '#/me') : connect()));
 $('#tape-pause').addEventListener('click', (e) => {
   const tr = $('#tape-track');
   const paused = tr.style.animationPlayState === 'paused';

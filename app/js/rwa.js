@@ -164,6 +164,15 @@ function receipt(r) {
     <dl class="kv"><dt>${r.kind === 'Funded' ? 'Pool' : 'Asset'}</dt><dd>${esc(r.name)}</dd>${r.units ? `<dt>Units</dt><dd class="num">${num(r.units, 4)}</dd>` : ''}<dt>Settled</dt><dd class="num up">${r.secs.toFixed(2)} s</dd><dt>Fee</dt><dd class="num">${usd(r.fee)}</dd><dt>Block</dt><dd class="num">${num(r.block, 0)}</dd></dl></div>`;
 }
 
+function prefillAmt(a) {
+  try {
+    const p = JSON.parse(sessionStorage.getItem('halfsec.prefill') || 'null');
+    sessionStorage.removeItem('halfsec.prefill');
+    if (p && p.id === a.id && p.amt > 0) return Math.max(a.min, p.amt);
+  } catch {}
+  return Math.max(a.min, 500);
+}
+
 export function renderAsset(main, ctx, id) {
   const a = ASSETS.find((x) => x.id === id);
   if (!a) { main.innerHTML = '<div class="empty">That asset does not exist. <a href="#/assets">See all real assets</a>.</div>'; return; }
@@ -195,7 +204,7 @@ export function renderAsset(main, ctx, id) {
         <aside class="trade-box panel panel-pad" aria-label="Invest">
           ${g ? g.html : `
             <h2 class="sec">Buy at a fixed price</h2>
-            <div class="field"><label for="rwa-amt">Amount</label><div class="input-row"><input class="input num" id="rwa-amt" inputmode="decimal" value="${Math.max(a.min, 500)}" autocomplete="off"><span class="unit">USD</span></div></div>
+            <div class="field"><label for="rwa-amt">Amount</label><div class="input-row"><input class="input num" id="rwa-amt" inputmode="decimal" value="${prefillAmt(a)}" autocomplete="off"><span class="unit">USD</span></div></div>
             <div class="quote" id="rwa-quote"></div>
             <p class="hint">Your money can be lost. Read “What can go wrong” and the documents before buying.</p>
             <button class="btn btn-acc big-btn" id="rwa-buy">Buy ${esc(a.symbol)}</button>

@@ -395,3 +395,42 @@ footer { border-top: 1px solid var(--line); padding: 24px max(4vw, 16px); color:
   *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; }
   .tape-track { animation: none; }
 }
+
+/* ── Concept C header + hero frame (matches docs/design/concepts/c-signal.html) ── */
+.topbar { height: auto; padding-top: 16px; padding-bottom: 16px; gap: 26px; }
+.topbar .nav { gap: 22px; }
+.topbar .nav a { padding: 0; background: none; font-size: 14px; color: var(--ink-2); }
+.topbar .nav a[aria-current] { color: var(--ink); background: none; }
+.blk { font: 500 12px var(--mono); color: #6f7787; display: flex; gap: 8px; align-items: center; white-space: nowrap; }
+.blk .pulse-dot { display: block; width: 6px; height: 6px; border-radius: 50%; background: var(--up); }
+.topbar .btn { height: 36px; padding: 0 16px; border-radius: 8px; font-size: 14px; font-weight: 500; }
+body.is-home .tape, body.is-home .banner { display: none; }
+.hero .ring { top: 50%; transform: translate(-50%, -44%); -webkit-mask-image: none; mask-image: none; opacity: .9; }
+.hero { padding-top: 90px; }
+.hero-copy .btn { height: 36px; padding: 0 16px; border-radius: 8px; font-size: 14px; }
+.tframe { position: relative; margin: 56px auto 0; width: min(1080px, 100%); display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; text-align: left; box-shadow: 0 40px 120px -20px rgba(139,156,255,.25); }
+.tframe > div { background: #0c0e12; padding: 18px; }
+.tframe h3 { margin: 0 0 4px; font: 500 18px var(--font); }
+.tframe h3 a { color: var(--ink); }
+.tframe small { color: #7d8595; font-size: 13px; }
+.tchart { height: 220px; margin-top: 14px; display: flex; align-items: flex-end; gap: 3px; }
+.tchart i { flex: 1; border-radius: 2px 2px 0 0; background: var(--up); opacity: .85; }
+.tchart i.d { background: var(--down); }
+.tseg { display: grid; grid-template-columns: 1fr 1fr; background: #13161c; border-radius: 8px; padding: 3px; margin: 12px 0; }
+.tseg button { text-align: center; padding: 8px; border: 0; border-radius: 6px; font: 500 14px var(--font); color: var(--ink-2); background: none; cursor: pointer; }
+.tseg button[aria-pressed="true"] { background: var(--up); color: #04120c; }
+.tseg button[data-side="sell"][aria-pressed="true"] { background: var(--down); color: #1a0508; }
+.tinp { height: 44px; border: 1px solid var(--line); border-radius: 8px; background: #13161c; display: flex; align-items: center; justify-content: space-between; padding: 0 12px; font: 500 15px var(--mono); }
+.tinp:focus-within { border-color: var(--acc); }
+.tinp input { flex: 1; background: none; border: 0; color: var(--ink); font: inherit; outline: none; }
+.tinp span { color: #7d8595; }
+.tq { font: 400 13px var(--mono); color: var(--ink-2); display: grid; gap: 6px; margin: 14px 0; }
+.tq div { display: flex; justify-content: space-between; }
+.tgo { width: 100%; height: 46px; border: 0; border-radius: 8px; background: var(--acc); color: #080b24; font: 600 16px var(--font); cursor: pointer; }
+.tgo:hover { filter: brightness(1.06); }
+.hero-note { position: relative; margin: 28px auto 0; color: #7d8595; font-size: 13px; display: flex; gap: 10px; align-items: center; justify-content: center; }
+.board-head .search { width: min(320px, 30vw); }
+@media (max-width: 860px) { .tframe { grid-template-columns: 1fr; } }
+.tframe { width: min(836px, 100%); }
+.hero .hero-note { font-size: 13px; max-width: none; margin: 28px auto 0; }
+.topbar .nav a[aria-current] { color: var(--ink-2); } .topbar .nav a:hover { color: var(--ink); }
