@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>HALFSEC</title>
-  <meta name="claude:search" content="HALFSEC, a live launchpad and market on the Tempo chain for memecoins, real-world assets and credit pools, running on simulated trades with fake test dollars. Visitors watch a ring light one tick per block, browse the Pulse board, trade coins on a bonding curve, buy real assets and fund credit pools after a test identity check. Deep black trading-instrument look with a periwinkle accent.">
-  <meta name="description" content="Tokens, real assets and credit on one live board. Built for people and their agents, settled on Tempo in about half a second, with every fee in dollars.">
+  <meta name="claude:search" content="HALFSEC, a launchpad on the Tempo chain where businesses tokenize invoices, private credit, real estate and royalties and open credit pools for verified investors, running in test mode with sample offerings and fake money. Visitors watch a ring light one tick per block, browse the Pulse board of offerings and pools, invest or lend after a test identity check, and launch a test offering of their own. Deep black trading-instrument look with a periwinkle accent.">
+  <meta name="description" content="Tokenized invoices, private credit, real estate, royalties and credit pools for verified investors, settled on Tempo in about half a second.">
   <meta name="theme-color" content="#050608">
   <meta property="og:title" content="HALFSEC: every half second, a new market clears">
-  <meta property="og:description" content="Tokens, real assets and credit on one live board, settled on Tempo in about half a second.">
+  <meta property="og:description" content="Real assets and credit pools for verified investors, settled on Tempo in about half a second.">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='none' stroke='%238b9cff' stroke-width='2.5'/%3E%3Cpath d='M16 2a14 14 0 0 1 0 28z' fill='%238b9cff'/%3E%3C/svg%3E">
@@ -16,7 +16,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/app.css">
-  <script src="vendor/ethers-6.13.4.umd.min.js" defer></script>
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
@@ -31,24 +30,19 @@
     </nav>
     <span class="spacer"></span>
     <div class="blk" title="Latest Tempo block"><span class="pulse-dot" id="pulse-dot" aria-hidden="true"></span>Block <span id="block-num" aria-live="off">…</span></div>
-    <button class="btn" id="wallet-btn">Sign in</button>
-    <a class="btn btn-primary" href="#/create">Launch</a>
+    <button class="btn" type="button" id="wallet-btn">Sign in</button>
+    <a class="btn btn-primary" href="#/launch">Launch</a>
   </header>
-  <div class="tape" aria-label="Live trades">
-    <div class="tape-track" id="tape-track"><span class="tape-item muted">Waiting for the first trade…</span></div>
-    <button class="btn btn-sm tape-pause" id="tape-pause" aria-label="Pause trade ticker">Pause</button>
-  </div>
-  <div class="banner" id="banner" hidden role="note"><span class="badge warn">Test</span> Coins and trades on this screen are simulated so you can try the flow. Nothing is on-chain and the money is fake.</div>
   <main id="main" tabindex="-1"></main>
   <footer>
     <span>HALFSEC runs on Tempo. Not affiliated with Stripe, Paradigm or Tempo.</span>
-    <span>Tokens, real assets and loans can lose value. Only use money you can afford to lose.</span>
+    <span>Real assets and loans can lose value. Only invest money you can afford to lose.</span>
   </footer>
   <nav class="mnav" aria-label="Main mobile">
     <a href="#/" data-nav="home">Pulse</a>
     <a href="#/assets" data-nav="assets">Assets</a>
     <a href="#/credit" data-nav="credit">Credit</a>
-    <a href="#/create" data-nav="create">Launch</a>
+    <a href="#/launch" data-nav="launch">Launch</a>
     <a href="#/me" data-nav="me">Portfolio</a>
   </nav>
   <div class="toasts" id="toasts" aria-live="polite"></div>

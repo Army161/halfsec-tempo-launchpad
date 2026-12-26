@@ -23,7 +23,7 @@ Sources: tempo.xyz blog and docs (T15 network upgrade), TIPs 1190/1191/1193/1195
 | # | Layer | What we build | When |
 |---|---|---|---|
 | 1 | Accounts | "Quantum-safe" status for every wallet: shows whether a PQ key (SLH-DSA or ML-DSA) is a signer and whether the old ECDSA key is removed. Guided upgrade flow | When T15 is live on testnet |
-| 2 | Tokens | Optional "Quantum-guarded" mode at launch: a TIP-403 allowlist of PQ-only accounts, so only PQ-controlled accounts can receive the token. Mandatory for real assets and credit (combined with the KYC allowlist) | After layer 1 |
+| 2 | Offerings and pools | Every real-asset token and credit pool is "quantum-guarded": its TIP-403 allowlist admits only verified wallets controlled by post-quantum keys | After layer 1 |
 | 3 | Admin keys | Launchpad owner and fee recipient behind a multisig; add PQ signers and drop ECDSA at T15 | At mainnet |
 | 4 | Signed facts | Every launch's metadata, every RWA certificate and document, and every receipt signed with ML-DSA-65 (FIPS 204) by HALFSEC's key; the hash goes on chain at launch; anyone can verify in the browser | Now (no chain change needed) |
 | 5 | Agent API | ML-DSA-signed responses and receipts for agents | Now |

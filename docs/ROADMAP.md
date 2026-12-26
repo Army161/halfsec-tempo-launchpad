@@ -1,12 +1,10 @@
-# Next features (ordered by impact)
+# Next steps (ordered by impact)
 
-1. Tempo Transactions in the app: batch approve + buy into one signature, sponsor first-time users' fees, passkey sign-in.
-2. Graduation migrator for Uniswap V3/V4 on Tempo, with the LP position burned or locked.
-3. Indexer + API (trades, holders, OHLC) so the app doesn't scan logs in the browser; push updates over websockets.
-4. Agent tier: MPP-paid premium feed (new launches, whale flow) for agents; agent leaderboard; per-agent badges.
-5. Creator tools: livestream slot, comments, "king of the hill" rewards, referral dashboard.
-6. NFT options (not built, founder to decide):
-   - Launch-pass NFT: holders get lower launch fees or early slots (Tempo's NFT market is thin: one marketplace with
-     no sales in 30 days, per the 2026-12-13 research thread, so first-mover room exists).
-   - Graduation trophy NFT minted to the creator and top buyers when a coin graduates.
-   - Coin-art NFT: the coin's image as a 1/1 the creator can sell.
+1. Contracts for real-asset offerings (TIP-20 tokens behind a TIP-403 verified-wallet allowlist, fixed-price sale in
+   pathUSD, distributions) and credit pools (deposits, loans, repayments), deployed to Tempo testnet.
+2. Wire the app to those contracts in place of the sample data.
+3. Post-quantum protection, per `docs/design/QUANTUM.md`: ML-DSA-signed listings and receipts, then quantum-safe
+   account keys when Tempo's T15 upgrade ships.
+4. Licensed identity checks (KYC for investors, KYB for issuers) in place of the test buttons.
+5. Agent access: read offerings, invest and lend within an owner's limits, agent credit lines.
+6. Legal setup before any real money: lawyer, an SPV per asset, audited contracts.

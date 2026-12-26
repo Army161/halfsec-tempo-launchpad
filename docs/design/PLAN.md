@@ -1,5 +1,8 @@
 # HALFSEC redesign plan
 
+> **Decision, Dec 26, 2026:** memecoins are removed. HALFSEC is business only: tokenized real assets and credit
+> pools. Where this plan mentions the memecoin board, read the Pulse as the board of offerings and pools.
+
 ## Goal
 
 Make HALFSEC look and feel like a million-dollar product: concept-led, calm, precise, trusted enough for real assets
