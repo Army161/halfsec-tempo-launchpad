@@ -1,6 +1,5 @@
-// Network settings. HALFSEC is in test mode: sample offerings, fake money, nothing on-chain yet.
-// The header's block counter reads the active network's RPC. Contract addresses are added once the
-// real-asset and credit-pool contracts are deployed to the testnet.
+// Networks. The app reads contract addresses from deployments/<chainId>.json (written by the contracts'
+// deploy script). A network without that file shows sample data, read-only.
 export const NETWORKS = {
   testnet: {
     key: 'testnet',
@@ -9,6 +8,8 @@ export const NETWORKS = {
     rpc: 'https://rpc.moderato.tempo.xyz',
     explorer: 'https://explore.testnet.tempo.xyz',
     pathUsd: '0x20c0000000000000000000000000000000000000',
+    faucet: true,
+    testnet: true,
   },
   mainnet: {
     key: 'mainnet',
@@ -17,7 +18,24 @@ export const NETWORKS = {
     rpc: 'https://rpc.tempo.xyz',
     explorer: 'https://explore.tempo.xyz',
     pathUsd: '0x20c0000000000000000000000000000000000000',
+    faucet: false,
+    testnet: false,
+  },
+  // A local fork of Moderato for development: anvil --network tempo --fork-url https://rpc.moderato.tempo.xyz --chain-id 31337
+  local: {
+    key: 'local',
+    label: 'Local Tempo fork',
+    chainId: 31337,
+    rpc: 'http://127.0.0.1:8545',
+    explorer: '',
+    pathUsd: '0x20c0000000000000000000000000000000000000',
+    faucet: false,
+    testnet: true,
   },
 };
 
-export const ACTIVE = NETWORKS[new URLSearchParams(location.search).get('net') === 'mainnet' ? 'mainnet' : 'testnet'];
+const pick = new URLSearchParams(location.search).get('net');
+export const ACTIVE = NETWORKS[pick in NETWORKS ? pick : 'testnet'];
+
+export const explorerTx = (hash) => (ACTIVE.explorer && hash ? `${ACTIVE.explorer}/tx/${hash}` : '');
+export const explorerAddr = (addr) => (ACTIVE.explorer && addr ? `${ACTIVE.explorer}/address/${addr}` : '');

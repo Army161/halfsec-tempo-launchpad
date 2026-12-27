@@ -10,3 +10,7 @@ node_modules/
 # Smart contracts stay out of GitHub until Army says they are final (Dec 14).
 contracts/
 app/js/launchpad-artifact.json
+
+# Local-fork deployments are for development only.
+app/deployments/31337.json
+tools/vendor/node_modules/

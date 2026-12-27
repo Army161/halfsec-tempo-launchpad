@@ -66,11 +66,13 @@ export function signature(address = '', size = 48) {
   return svg;
 }
 
-// Repayment ring: one tick per scheduled payment. status: 'paid' | 'due' | 'missed'.
+// Repayment ring: one tick per scheduled payment on a faint track. status: 'paid' | 'due' | 'missed'.
 export function repaymentRing(schedule, size = 160) {
   const n = schedule.length, c = size / 2, outer = c - 2, inner = c - size * 0.16;
   const col = { paid: 'var(--up)', due: 'var(--line-2)', missed: 'var(--down)' };
-  return `<svg class="repay" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${schedule.filter((s) => s === 'paid').length} of ${n} payments made">${schedule.map((s, i) => {
+  const paid = schedule.filter((s) => s === 'paid').length;
+  const track = `<circle cx="${c}" cy="${c}" r="${((outer + inner) / 2).toFixed(2)}" fill="none" stroke="var(--line-2)" stroke-opacity=".7" stroke-width="${Math.max(1, size * 0.012).toFixed(2)}" stroke-dasharray="${Math.max(1, size * 0.01).toFixed(2)} ${Math.max(2, size * 0.035).toFixed(2)}"/>`;
+  return `<svg class="repay" viewBox="0 0 ${size} ${size}" width="${size}" height="${size}" role="img" aria-label="${n ? `${paid} of ${n} payments made` : 'No payments scheduled yet'}">${track}${schedule.map((s, i) => {
     const a = (i / n) * Math.PI * 2 - Math.PI / 2;
     return `<line x1="${(c + Math.cos(a) * inner).toFixed(2)}" y1="${(c + Math.sin(a) * inner).toFixed(2)}" x2="${(c + Math.cos(a) * outer).toFixed(2)}" y2="${(c + Math.sin(a) * outer).toFixed(2)}" stroke="${col[s]}" stroke-width="${Math.max(1.5, Math.min(size * 0.035, ((Math.PI * 2 * (outer + inner) / 2) / n) * 0.35)).toFixed(2)}" stroke-linecap="round"/>`;
   }).join('')}</svg>`;

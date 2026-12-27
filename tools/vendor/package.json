@@ -1,0 +1,12 @@
+{
+  "name": "halfsec-vendor",
+  "private": true,
+  "description": "Builds app/vendor/viem.js, the one browser library the app uses. Run: npm ci && npm run build",
+  "scripts": {
+    "build": "esbuild viem-entry.js --bundle --format=esm --minify --target=es2022 --legal-comments=eof --outfile=../../app/vendor/viem.js"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2",
+    "viem": "2.58.15"
+  }
+}

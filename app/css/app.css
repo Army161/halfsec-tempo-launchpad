@@ -502,3 +502,33 @@ body.is-home .tape, body.is-home .banner { display: none; }
 .step-n { display: block; font: 500 12px/1 var(--mono); color: var(--acc); margin-bottom: 10px; }
 .alist { margin: 0 0 6px; padding-left: 18px; display: grid; gap: 8px; color: var(--ink-2); font-size: 14px; }
 @media (prefers-reduced-motion: reduce) { .prow.flash { animation: none; } }
+
+/* ── Live chain data (Dec 27) ── */
+.bar.softbar { position: relative; overflow: visible; }
+.bar.softbar::after { content: ""; position: absolute; left: var(--soft); top: -3px; width: 1px; height: 9px; background: var(--ink-2); }
+.raise .hint { display: block; margin-top: 8px; }
+.doccheck .up, .doccheck .down { font-weight: 500; }
+.tcap { display: block; margin-top: 8px; font-size: 12px !important; }
+.prow small.muted { display: block; font: 400 11px var(--font); margin-top: 1px; }
+.mypos { display: flex; flex-direction: column; gap: 6px; padding: 14px; border: 1px solid var(--line-2); border-radius: var(--r-2); background: var(--s2); }
+.mypos b { font-size: 20px; font-weight: 400; }
+.mypos .big-btn { margin-top: 6px; }
+.fundnote { display: flex; flex-direction: column; gap: 8px; }
+.fundnote .hint { margin: 0; }
+.mebar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 18px; }
+.mebar .hint { margin: 0; }
+.loanlist { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 10px; }
+.loanlist li { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--r-2); background: var(--s2); }
+.loanlist li > div:first-child { display: flex; flex-direction: column; gap: 3px; font-size: 13px; }
+.loanlist b { font-weight: 500; font-size: 14px; }
+.loanact { display: flex; gap: 6px; flex-shrink: 0; }
+.rules li::marker { color: var(--acc); }
+.rtext { font-size: 13px; color: var(--ink-2); line-height: 1.45; white-space: normal !important; }
+.rtext a { color: var(--ink); }
+.receipt a, .kv a, .feed a, td a { color: var(--acc); }
+.feed li .muted a { color: var(--ink-3); text-decoration: underline; text-underline-offset: 2px; }
+.who { color: var(--ink); font-weight: 500; }
+.feed .who, .rtext .who { color: var(--ink); }
+table.scores th { white-space: nowrap; }
+.tchart { position: relative; }
+.tsoft { position: absolute; left: 0; right: 0; z-index: 1; border-top: 1px dashed rgba(238,241,246,.55); pointer-events: none; mix-blend-mode: difference; }
