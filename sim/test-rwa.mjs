@@ -109,3 +109,41 @@ const wrapped = new BaseError('call failed', { cause: rev });
 assert.equal(C.friendly(wrapped), 'The minimum investment is $100.00.');
 assert.equal(C.friendly({ code: 4001 }), 'You cancelled in your wallet.');
 console.log('ok - contract errors in plain words');
+
+// 7. Network failures: the faucet explains itself in plain words, and a failed read of the wallet's figures never turns
+// something that went through (a sign-in, an account switch, test money) into an error. No request leaves this process:
+// fetch is replaced, and both the faucet and viem look it up on every request.
+{
+  const realFetch = globalThis.fetch, realWarn = console.warn;
+  const warned = [];
+  console.warn = (msg) => warned.push(String(msg));
+  const json =(o) => new Response(JSON.stringify(o), { headers: { 'content-type': 'application/json' } });
+  let answer = () => json({ jsonrpc: '2.0', id: 1, result: [] });
+  globalThis.fetch = async (url, init) => answer(JSON.parse(init.body));
+  const A = '0x00000000000000000000000000000000000000A1', B = '0x00000000000000000000000000000000000000b2';
+  const handlers = {};
+  globalThis.window = { ethereum: { request: async ({ method }) => (method === 'eth_requestAccounts' || method === 'eth_accounts' ? [A] : null), on: (ev, fn) => { handlers[ev] = fn; } } };
+  let emitted = 0;
+  C.onUpdate(() => { emitted++; });
+  await C.connect(); // not live yet: no wallet read
+
+  answer = () => new Response('<html>Too Many Requests</html>', { status: 429, headers: { 'content-type': 'text/html' } });
+  await assert.rejects(C.faucet(), { message: 'The testnet faucet is busy. Try again in a minute.' });
+  answer = () => { throw new TypeError('fetch failed'); };
+  await assert.rejects(C.faucet(), { message: 'The testnet faucet could not be reached. Try again in a minute.' });
+
+  // From here every contract read fails, as when the RPC is down for a moment.
+  C.state.dep = { compliance: B, paymentToken: B, creditRegistry: B, offerings: B, poolFactory: B };
+  answer = (body) => (body.method === 'tempo_fundAddress' ? json({ jsonrpc: '2.0', id: 1, result: [] }) : new Response('down', { status: 503 }));
+  assert.deepEqual(await C.faucet(), [], 'test money that arrived is not reported as a failed faucet');
+  C.state.mode = 'live';
+  assert.equal(await C.connect(), A, 'signing in succeeds even if the wallet figures cannot be read yet');
+  const before = emitted;
+  await handlers.accountsChanged([B]); // rejected before; a browser would log an unhandled rejection and skip the redraw
+  assert.equal(C.me(), B);
+  assert.ok(emitted > before, 'an account switch redraws the page even if its figures cannot be read yet');
+  assert.equal(warned.filter((w) => w.startsWith('Could not read this wallet')).length, 3, 'each failed wallet read is logged, not swallowed');
+  globalThis.fetch = realFetch;
+  console.warn = realWarn;
+}
+console.log('ok - network failures do not turn finished actions into errors');

@@ -9,15 +9,18 @@ Setup (see the contracts repo README for the deploy step):
   cp deployments/31337.json <app repo>/app/deployments/31337.json
   python3 -m http.server 5173 --directory app
   fund two addresses with test pathUSD on the fork, then:
-  HALFSEC_INVESTOR=0x... HALFSEC_ISSUER=0x... python3 tools/e2e/local-fork.py
+  HALFSEC_INVESTOR=0x... HALFSEC_ISSUER=0x... python3 tools/e2e/local-fork.py [investor] [recovery] [issuer]
+With no names, all three scenarios run in that order. `recovery` makes the fork's RPC fail on purpose and checks that
+the app comes back by itself.
 Optional: HALFSEC_APP (default http://127.0.0.1:5173/?net=local), HTTPS_PROXY for the document check, SHOTS=<dir> for screenshots.
 """
-import os, sys, time
+import json, os, re, sys, time
 from playwright.sync_api import sync_playwright
 
 APP = os.environ.get('HALFSEC_APP', 'http://127.0.0.1:5173/?net=local')
 RPC = os.environ.get('HALFSEC_RPC', 'http://127.0.0.1:8545')
 SHOTS = os.environ.get('SHOTS')
+MULTICALL3 = '0xca11bde05977b3631167028862be2a173976ca11'  # every contract read the app batches goes through it
 WALLET = """
 (() => {
   const ACCOUNT = '%s', RPC = '%s';
@@ -41,14 +44,14 @@ WALLET = """
 """
 errors = []
 
-def browser(p, account):
+def browser(p, account, sink=errors):
     proxy = os.environ.get('HTTPS_PROXY') or os.environ.get('https_proxy')
     b = p.chromium.launch(proxy={'server': proxy, 'bypass': '127.0.0.1,localhost'} if proxy else None)
     ctx = b.new_context(viewport={'width': 1440, 'height': 900})
     ctx.add_init_script(WALLET % (account, RPC))
     page = ctx.new_page()
-    page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
-    page.on('pageerror', lambda e: errors.append(str(e)))
+    page.on('console', lambda m: sink.append(m.text) if m.type == 'error' else None)
+    page.on('pageerror', lambda e: sink.append(str(e)))
     return b, page
 
 def shot(page, name):
@@ -107,10 +110,55 @@ def issuer(page):
     print('launched:', page.locator('.token-head h1').inner_text(), '| documents:', page.locator('.doccheck').first.inner_text())
     shot(page, 'launched')
 
+def fail_reads(page, fault):
+    # While fault['on'], every batched contract read gets a 503, as when the RPC has a bad minute; all else goes through.
+    def handle(route):
+        req = route.request
+        if fault['on'] and req.method == 'POST':
+            try:
+                body = json.loads(req.post_data or '{}')
+            except ValueError:
+                body = {}
+            if body.get('method') == 'eth_call' and str(body['params'][0].get('to', '')).lower() == MULTICALL3:
+                fault['failed'] += 1
+                return route.fulfill(status=503, headers={'access-control-allow-origin': '*', 'content-type': 'text/plain'}, body='e2e: injected RPC failure')
+        route.continue_()
+    page.route(lambda url: url.startswith(RPC), handle)
+
+def recovery(page, fault):
+    # Waits use page.wait_for_*, never time.sleep: routed requests are only answered while Playwright has control.
+    fault['on'] = True
+    page.goto(APP)
+    page.wait_for_function("() => document.querySelector('#hero-note')?.textContent.includes('Offline')", timeout=30000)
+    fault['on'] = False
+    page.wait_for_function("() => document.querySelector('#hero-note')?.textContent.includes('Read from')", timeout=30000)
+    print('first load: came back by itself after', fault['failed'], 'failed reads')
+    page.click('#wallet-btn'); page.wait_for_function("() => document.querySelector('#wallet-btn').textContent.includes('…')")
+    page.goto(APP + '#/asset/1'); page.wait_for_timeout(3000)
+    if page.locator('#v-go').count():
+        page.click('#v-go'); page.wait_for_selector('#rwa-amt', timeout=30000)
+    before = page.locator('.raise .num').first.inner_text()
+    fault['on'] = True
+    failed = fault['failed']
+    page.fill('#rwa-amt', '750'); page.click('#rwa-buy'); page.wait_for_selector('.receipt', timeout=60000)
+    page.wait_for_timeout(3000)
+    during = page.locator('.raise .num').first.inner_text()
+    assert fault['failed'] > failed and during == before, f'the re-read after investing should have failed ({fault["failed"] - failed} failed reads, {before} -> {during})'
+    fault['on'] = False  # no new event will arrive: anvil makes blocks only for transactions
+    page.wait_for_function("b => document.querySelector('.raise .num')?.textContent !== b", arg=before, timeout=15000)
+    print('failed re-read after investing: retried,', before, '->', page.locator('.raise .num').first.inner_text())
+
 with sync_playwright() as p:
-    for account, flow in [(os.environ['HALFSEC_INVESTOR'], investor), (os.environ['HALFSEC_ISSUER'], issuer)]:
-        b, page = browser(p, account)
-        flow(page)
+    for name in sys.argv[1:] or ['investor', 'recovery', 'issuer']:
+        if name == 'recovery':
+            fault, expected = {'on': False, 'failed': 0}, []
+            b, page = browser(p, os.environ['HALFSEC_INVESTOR'], expected)
+            fail_reads(page, fault)
+            recovery(page, fault)
+            errors.extend(e for e in expected if not re.search(r'503|Failed to load resource|HTTP request failed', e))
+        else:
+            b, page = browser(p, os.environ['HALFSEC_ISSUER' if name == 'issuer' else 'HALFSEC_INVESTOR'])
+            {'investor': investor, 'issuer': issuer}[name](page)
         b.close()
 print('console errors:', len(errors))
 for e in errors[:10]: print('  ', e[:300])

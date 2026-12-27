@@ -56,6 +56,10 @@ Against a local fork with the contracts deployed (Foundry 1.11 or later):
     HALFSEC_ADMIN=<address> forge script script/DeployTestnetWithDemo.s.sol --rpc-url http://127.0.0.1:8545 --broadcast --unlocked --sender <address>
     cp deployments/31337.json <this repo>/app/deployments/31337.json
     # open http://localhost:5173/?net=local
+    # the end-to-end test: fund two wallets on the fork, then drive a real browser through every flow, including an
+    # RPC outage the app has to recover from by itself (scenarios: investor, recovery, issuer)
+    cast rpc tempo_fundAddress <address> --rpc-url http://127.0.0.1:8545
+    HALFSEC_INVESTOR=<address> HALFSEC_ISSUER=<address> python3 tools/e2e/local-fork.py
 
 After a deployment to Tempo testnet, copy the fields of `deployments/42431.json` into `app/js/deployments.js` under `42431`.
 

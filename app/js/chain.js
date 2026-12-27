@@ -84,20 +84,29 @@ export async function start() {
     emit();
     return;
   }
+  await firstLoad();
+}
+
+// The first full read. If the chain cannot be read, the page says why and tries again after 3 s, 6 s, 12 s and 24 s,
+// then every 30 s.
+async function firstLoad(attempt = 0) {
   try {
     state.head = await getBlockNumber(client, { cacheTime: 0 });
     await loadContracts();
     await scanLogs(BigInt(state.dep.deployBlock), state.head);
-    state.mode = 'live';
-    emit();
-    if (account) await loadMe();
-    setInterval(() => { if (!document.hidden) poll(); }, 2000);
   } catch (e) {
     console.error(e);
     state.mode = 'error';
-    state.error = e?.shortMessage || e?.message || 'Could not read the HALFSEC contracts.';
+    state.error = `${e?.shortMessage || e?.message || 'Could not read the HALFSEC contracts.'} Trying again…`;
     emit();
+    setTimeout(() => firstLoad(attempt + 1), Math.min(30_000, 3_000 * 2 ** attempt));
+    return;
   }
+  state.mode = 'live';
+  state.error = '';
+  emit();
+  setInterval(() => { if (!document.hidden) poll(); }, 2000);
+  if (account) { await readMe(); emit(); }
 }
 
 async function loadContracts() {
@@ -329,21 +338,29 @@ function toActivity(e) {
   }
 }
 
-// One sync at a time: read new events up to the head, and re-read the contracts when any arrived (or when forced,
-// right after the user's own transaction).
+// One sync at a time: read new events up to the head, and re-read the contracts when any arrived, when forced (right
+// after the user's own transaction), or when the last re-read failed. Events are consumed as soon as they are read,
+// so a failed re-read leaves `stale` set and the next poll re-reads the contracts even if no new event arrives.
 let syncing = null;
+let stale = false;
 function sync(force = false) {
   if (state.mode !== 'live') return Promise.resolve();
   if (syncing && !force) return syncing;
   const run = (syncing || Promise.resolve()).then(async () => {
+    if (force) stale = true;
     const head = await getBlockNumber(client, { cacheTime: 0 });
-    let changed = force;
     if (head > state.scannedTo) {
       state.head = head;
-      changed = (await scanLogs(state.scannedTo + 1n, head)) || changed;
+      if (await scanLogs(state.scannedTo + 1n, head)) stale = true;
     }
-    if (changed) { await loadContracts(); deriveFromEvents(); if (account) await loadMe(); emit(); }
-  }).catch(() => { /* the next poll tries again */ }).finally(() => { if (syncing === run) syncing = null; });
+    if (!stale) return;
+    await loadContracts();
+    deriveFromEvents();
+    stale = false;
+    if (account) await readMe();
+    emit();
+  }).catch((e) => { console.warn('Could not read the chain; the next poll tries again.', e); })
+    .finally(() => { if (syncing === run) syncing = null; });
   syncing = run;
   return run;
 }
@@ -372,7 +389,7 @@ export async function connect() {
   account = getAddress(a);
   try { localStorage.setItem('halfsec.session.v2', 'wallet'); } catch { /* sign-in lasts this visit */ }
   listenWallet();
-  if (state.mode === 'live') await loadMe();
+  if (state.mode === 'live') await readMe();
   emit();
   return account;
 }
@@ -391,9 +408,20 @@ function listenWallet() {
   eth().on('accountsChanged', async (list) => {
     account = list?.[0] ? getAddress(list[0]) : null;
     state.me = null;
-    if (account && state.mode === 'live') await loadMe();
+    if (account && state.mode === 'live') await readMe();
     emit();
   });
+}
+
+// Reads the wallet's own figures for the sign-in, account switch, faucet and sync paths. A failed read leaves the last
+// figures on screen and marks the view stale, so the next poll reads them again; signing in still counts as done.
+async function readMe() {
+  try {
+    await loadMe();
+  } catch (e) {
+    stale = true;
+    console.warn('Could not read this wallet; the next poll tries again.', e);
+  }
 }
 
 export async function loadMe() {
@@ -491,12 +519,18 @@ const done = async (r) => { await refresh(); return r; };
 export async function faucet() {
   if (!ACTIVE.faucet) throw new Error('Test money is only available on Tempo testnet.');
   if (!account) throw new Error('Sign in with your wallet first.');
-  const r = await fetch(ACTIVE.rpc, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tempo_fundAddress', params: [account] }) });
-  const j = await r.json();
+  let r = null, j = null;
+  try {
+    r = await fetch(ACTIVE.rpc, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tempo_fundAddress', params: [account] }) });
+    if (r.ok) j = await r.json();
+  } catch (e) {
+    console.warn(e); // no network, or an answer that is not JSON
+  }
+  if (!j) throw new Error(r?.status === 429 ? 'The testnet faucet is busy. Try again in a minute.' : 'The testnet faucet could not be reached. Try again in a minute.');
   if (j.error) throw new Error(j.error.message || 'The faucet did not answer.');
-  const hashes = j.result || [];
+  const hashes = Array.isArray(j.result) ? j.result : [];
   if (hashes[0]) await waitForTransactionReceipt(client, { hash: hashes[0], pollingInterval: 250 });
-  await loadMe();
+  await readMe(); // the money has arrived: a failed read of the new balance is not a failed faucet
   emit();
   return hashes;
 }

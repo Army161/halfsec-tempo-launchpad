@@ -843,7 +843,16 @@ export function renderLaunch(main, ctx) {
     main.querySelector('#f-docFile').addEventListener('change', async (e) => {
       const f = e.target.files?.[0];
       if (!f) return;
-      docFile = { name: f.name, hash: C.fingerprint(new Uint8Array(await f.arrayBuffer())) };
+      try {
+        docFile = { name: f.name, hash: C.fingerprint(new Uint8Array(await f.arrayBuffer())) };
+      } catch (err) {
+        console.error(err);
+        docFile = null;
+        main.querySelector('#docfp').textContent = 'The file stays on your device; only its fingerprint is recorded.';
+        main.querySelector('#e-docFile').textContent = 'This file could not be read. Choose it again.';
+        preview();
+        return;
+      }
       main.querySelector('#docfp').innerHTML = `Fingerprint of ${esc(docFile.name)}: <span class="addr">${esc(shortHash(docFile.hash))}</span>`;
       main.querySelector('#e-docFile').textContent = '';
       preview();
